@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audit Complet - Système d'Intégrité</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .audit-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 2rem;
+        }
+        .blockchain-status {
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+        .blockchain-valid {
+            background-color: #d4edda;
+            border: 2px solid #c3e6cb;
+        }
+        .blockchain-invalid {
+            background-color: #f8d7da;
+            border: 2px solid #f5c6cb;
+        }
+        .hash-display {
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            background-color: #f8f9fa;
+            padding: 0.5rem;
+            border-radius: 5px;
+            word-break: break-all;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <!-- CORRIGÉ : url_for('main.index') -->
+            <a class="navbar-brand" href="{{ url_for('main.index') }}">
+                🔒 Système d'Intégrité
+            </a>
+            <div class="navbar-nav ms-auto">
+                <!-- CORRIGÉ : Toutes les routes avec 'main.' -->
+                <a class="nav-link" href="{{ url_for('main.index') }}">🏠 Accueil</a>
+                <a class="nav-link" href="{{ url_for('main.documents') }}">📁 Documents</a>
+                <a class="nav-link active" href="{{ url_for('main.audit') }}">📊 Audit</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="audit-container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>📊 Rapport d'Audit Complet</h1>
+            <div>
+                <!-- CORRIGÉ : url_for('main.documents') -->
+                <a href="{{ url_for('main.documents') }}" class="btn btn-outline-primary">← Retour aux documents</a>
+            </div>
+        </div>
+        
+        <!-- État de la Blockchain -->
+        <div class="blockchain-status {% if stats.is_valid %}blockchain-valid{% else %}blockchain-invalid{% endif %}">
+            <h3>État de la Blockchain</h3>
+            {% if stats.is_valid %}
+                <h4 class="text-success">✅ VALIDE</h4>
+                <p class="mb-0">Tous les blocs sont intègres et correctement chaînés.</p>
+            {% else %}
+                <h4 class="text-danger">❌ INVALIDE</h4>
+                <p class="mb-0">La blockchain a été altérée. L'intégrité des données est compromise.</p>
+            {% endif %}
+        </div>
+
+        <!-- Statistiques -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h5 class="card-title">📄 Documents</h5>
+                        <h3 class="text-primary">{{ stats.total_documents or 0 }}</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h5 class="card-title">⛓️ Blocs</h5>
+                        <h3 class="text-info">{{ stats.total_blocks or 0 }}</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h5 class="card-title">✅ Intègres</h5>
+                        <h3 class="text-success">{{ stats.document_blocks or 0 }}</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center">
+                    <div class="card-body">
+                        <h5 class="card-title">🔍 Intégrité</h5>
+                        <h3 class="{% if stats.is_valid %}text-success{% else %}text-danger{% endif %}">
+                            {{ 'VALIDE' if stats.is_valid else 'INVALIDE' }}
+                        </h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chaîne de Blocs -->
+        <h3 class="mb-3">⛓️ Chaîne de Blocs</h3>
+        
+        {% if blocks %}
+            {% for block in blocks %}
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-2">
+                                <h5>Bloc #{{ block.index }}</h5>
+                                <small class="text-muted">{{ block.timestamp|datetime }}</small>
+                            </div>
+                            <div class="col-md-10">
+                                {% if block.index == 0 %}
+                                    <h6>Genesis Block</h6>
+                                    <p>{{ block.data.description }}</p>
+                                {% else %}
+                                    <h6>Document ID: {{ block.data.document_id }}</h6>
+                                    <p><strong>Description:</strong> {{ block.data.description }}</p>
+                                    <p><strong>Hash données:</strong> 
+                                        <span class="hash-display">{{ block.data.data_hash[:30] }}...</span>
+                                    </p>
+                                {% endif %}
+                                <p class="mb-1"><strong>Hash du bloc:</strong> 
+                                    <span class="hash-display">{{ block.hash[:30] }}...</span>
+                                </p>
+                                <p class="mb-0"><strong>Hash précédent:</strong> 
+                                    <span class="hash-display">{{ block.previous_hash[:30] }}...</span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="alert alert-info">
+                <h5>Aucun bloc dans la blockchain</h5>
+                <p>La blockchain est vide ou n'a pas pu être chargée.</p>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

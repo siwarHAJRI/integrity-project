@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="create-form">
+    <h2>📝 Créer un Nouveau Document</h2>
+    
+    <form method="POST" onsubmit="return validateForm()">
+        <div class="form-group">
+            <label for="title">Titre du document:</label>
+            <input type="text" id="title" name="title" required 
+                   placeholder="Ex: Contrat client XYZ">
+        </div>
+        
+        <div class="form-group">
+            <label for="content">Contenu du document:</label>
+            <textarea id="content" name="content" rows="10" required 
+                      placeholder="Saisissez le contenu du document..."></textarea>
+        </div>
+        
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Créer le Document</button>
+            <!-- CORRIGÉ : url_for('main.documents') -->
+            <a href="{{ url_for('main.documents') }}" class="btn btn-secondary">Annuler</a>
+        </div>
+    </form>
+    
+    <div class="security-info">
+        <h4>🔒 Ce qui se passe lors de la création:</h4>
+        <ul>
+            <li>Le contenu est chiffré avec AES-256</li>
+            <li>Une empreinte SHA-256 est calculée</li>
+            <li>L'empreinte est enregistrée dans la blockchain</li>
+            <li>Le document devient immuable et vérifiable</li>
+        </ul>
+    </div>
+</div>
+
+<script>
+function validateForm() {
+    const title = document.getElementById('title').value;
+    const content = document.getElementById('content').value;
+    
+    if (title.length < 2) {
+        alert('Le titre doit contenir au moins 2 caractères');
+        return false;
+    }
+    
+    if (content.length < 10) {
+        alert('Le contenu doit contenir au moins 10 caractères');
+        return false;
+    }
+    
+    return true;
+}
+</script>
+{% endblock %}

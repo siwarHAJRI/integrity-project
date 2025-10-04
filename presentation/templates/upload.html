@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Upload - Système d'Intégrité{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title mb-0">📤 Enregistrer un Document</h3>
+            </div>
+            <div class="card-body">
+                {% if error %}
+                <div class="alert alert-danger">
+                    {{ error }}
+                </div>
+                {% endif %}
+
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="mb-4">
+                        <label for="file" class="form-label fw-bold">Sélectionnez un document</label>
+                        <!-- CORRIGÉ : changer 'document' en 'file' -->
+                        <input type="file" class="form-control form-control-lg" id="file" name="file" required>
+                        <div class="form-text">
+                            Formats supportés: PDF, Word, Excel, Images, Texte, etc.
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="description" class="form-label fw-bold">Description (optionnel)</label>
+                        <input type="text" class="form-control" id="description" name="description" placeholder="Description du document">
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <h6>ℹ️ Comment ça marche</h6>
+                        <ul class="mb-0">
+                            <li>Le document sera haché avec l'algorithme SHA-256</li>
+                            <li>L'empreinte digitale (hash) sera enregistrée dans la blockchain</li>
+                            <li>Le document original sera sauvegardé en base de données</li>
+                            <li>Toute modification ultérieure sera détectée lors de la vérification</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('main.documents') }}" class="btn btn-outline-secondary me-md-2">Annuler</a>
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            📝 Enregistrer sur la Blockchain
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

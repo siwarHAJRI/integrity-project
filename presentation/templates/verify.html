@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+
+{% block title %}Vérification d'Intégrité{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <h1>🔍 Vérification d'Intégrité</h1>
+            
+            <!-- SECTION TYPE DE VÉRIFICATION -->
+            {% if result and result.verification_type %}
+            <div class="alert {% if result.verification_type == 'by_id' %}alert-info{% else %}alert-warning{% endif %}">
+                <h5>
+                    {% if result.verification_type == 'by_id' %}
+                        🔗 Vérification par ID
+                    {% else %}
+                        📤 Vérification par Fichier
+                    {% endif %}
+                </h5>
+                <p class="mb-0">
+                    {% if result.verification_type == 'by_id' %}
+                        <strong>Vérification de présence:</strong> Contrôle si le document est enregistré dans la blockchain.
+                    {% else %}
+                        <strong>Vérification d'intégrité:</strong> Compare le hash du fichier avec celui stocké.
+                    {% endif %}
+                </p>
+            </div>
+            {% endif %}
+            
+            {% if result %}
+            <div class="card mt-4 {% if result.integrity_verified %}border-success{% else %}border-warning{% endif %}">
+                <div class="card-header {% if result.integrity_verified %}bg-success text-white{% else %}bg-warning text-white{% endif %}">
+                    <h4 class="mb-0">
+                        {% if result.integrity_verified %}
+                            ✅ VÉRIFICATION RÉUSSIE
+                        {% elif result.exists and not result.integrity_verified %}
+                            ⚠️ PROBLÈME DÉTECTÉ
+                        {% else %}
+                            ❌ DOCUMENT NON TROUVÉ
+                        {% endif %}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    {% if result.exists %}
+                        <h5>Document: {{ result.document.filename }}</h5>
+                        <p><strong>ID:</strong> {{ result.document.id }}</p>
+                        <p><strong>Description:</strong> {{ result.document.description or 'Aucune' }}</p>
+                        <p><strong>Date d'upload:</strong> {{ result.document.upload_date }}</p>
+                        
+                        <!-- AFFICHAGE DIFFÉRENT SELON LE TYPE DE VÉRIFICATION -->
+                        {% if result.verification_type == 'by_id' %}
+                            <!-- VÉRIFICATION PAR ID -->
+                            <div class="mt-4 p-3 {% if result.integrity_verified %}bg-success bg-opacity-10{% else %}bg-warning bg-opacity-10{% endif %} rounded">
+                                <h6>🔗 Vérification Blockchain:</h6>
+                                {% if result.blockchain_record %}
+                                    <div class="alert alert-success">
+                                        <strong>✅ Document présent dans la blockchain</strong>
+                                        <p class="mb-0">Bloc #{{ result.blockchain_record.index }} - {{ result.blockchain_record.timestamp|datetime }}</p>
+                                    </div>
+                                    <p><strong>Hash du document:</strong> <code>{{ result.stored_hash }}</code></p>
+                                {% else %}
+                                    <div class="alert alert-warning">
+                                        <strong>⚠️ Document absent de la blockchain</strong>
+                                        <p class="mb-0">L'intégrité temporelle n'est pas garantie</p>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% else %}
+                            <!-- VÉRIFICATION PAR FICHIER -->
+                            <div class="mt-4 p-3 {% if result.hash_match %}bg-success bg-opacity-10{% else %}bg-warning bg-opacity-10{% endif %} rounded">
+                                <h6>🔐 Comparaison des Hashs:</h6>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <p><strong>Hash stocké (original):</strong></p>
+                                        <code class="d-block p-2 bg-dark text-white rounded small">{{ result.stored_hash }}</code>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <p><strong>Hash calculé (actuel):</strong></p>
+                                        <code class="d-block p-2 bg-dark text-white rounded small">{{ result.current_hash }}</code>
+                                    </div>
+                                </div>
+                                <div class="mt-3 text-center">
+                                    <span class="badge {% if result.hash_match %}bg-success{% else %}bg-danger{% endif %} fs-6 p-2">
+                                        {{ '✅ HASH IDENTIQUE' if result.hash_match else '❌ HASH DIFFÉRENT' }}
+                                    </span>
+                                </div>
+                            </div>
+                        {% endif %}
+                        
+                        <!-- SECTION STATUT COMMUNE -->
+                        <div class="mt-4">
+                            <h6>📊 Statut de vérification:</h6>
+                            <div class="row">
+                                <div class="col-md-4 text-center">
+                                    <span class="badge bg-success">✅ Base de données</span>
+                                    <small class="text-muted d-block">Document présent</small>
+                                </div>
+                                <div class="col-md-4 text-center">
+                                    {% if result.blockchain_record %}
+                                        <span class="badge bg-success">✅ Blockchain</span>
+                                        <small class="text-muted d-block">Enregistrement trouvé</small>
+                                    {% else %}
+                                        <span class="badge bg-danger">❌ Blockchain</span>
+                                        <small class="text-muted d-block">Absent blockchain</small>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-4 text-center">
+                                    {% if result.integrity_verified %}
+                                        <span class="badge bg-success">✅ Intégrité</span>
+                                        <small class="text-muted d-block">
+                                            {% if result.verification_type == 'by_id' %}
+                                                Garantie temporelle
+                                            {% else %}
+                                                Document intact
+                                            {% endif %}
+                                        </small>
+                                    {% else %}
+                                        <span class="badge bg-danger">❌ Intégrité</span>
+                                        <small class="text-muted d-block">Non garantie</small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                    {% else %}
+                        <div class="alert alert-warning">
+                            <h5>❌ Document non trouvé</h5>
+                            <p>{{ result.message }}</p>
+                            
+                            {% if result.verification_type == 'by_file' %}
+                            <div class="mt-3">
+                                <h6>🔍 Pourquoi ce message?</h6>
+                                <ul>
+                                    <li>Le fichier fourni est <strong>différent</strong> de celui uploadé initialement</li>
+                                    <li>Un seul octet modifié = hash complètement différent</li>
+                                </ul>
+                            </div>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                    
+                    <!-- MESSAGE DE RÉSULTAT -->
+                    <div class="mt-3 alert {% if result.integrity_verified %}alert-success{% else %}alert-warning{% endif %}">
+                        <strong>Résultat:</strong> {{ result.message }}
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="card mt-4">
+                <div class="card-body text-center">
+                    <h5>Aucun résultat de vérification</h5>
+                    <p class="text-muted">Sélectionnez un document à vérifier ou uploadez un fichier.</p>
+                    <a href="{{ url_for('main.documents') }}" class="btn btn-primary">Voir les documents</a>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- FORMULAIRES DE VÉRIFICATION -->
+            <div class="row mt-4">
+                <!-- VÉRIFICATION PAR FICHIER -->
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">📤 Vérifier par Fichier</h5>
+                        </div>
+                        <div class="card-body">
+                            <p><strong>Vérification complète d'intégrité</strong></p>
+                            <form action="{{ url_for('main.verify') }}" method="post" enctype="multipart/form-data">
+                                <div class="mb-3">
+                                    <label for="file" class="form-label">Sélectionner le fichier</label>
+                                    <input type="file" class="form-control" id="file" name="file" required>
+                                    <div class="form-text">
+                                        Compare le hash du fichier avec celui stocké
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary">🔍 Vérifier l'intégrité</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- LIEN VERS DOCUMENTS -->
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header bg-info text-white">
+                            <h5 class="mb-0">🔗 Vérifier par ID</h5>
+                        </div>
+                        <div class="card-body text-center">
+                            <p><strong>Vérification de présence dans la blockchain</strong></p>
+                            <p class="text-muted">Utilisez le bouton "Vérifier" dans la liste des documents</p>
+                            <a href="{{ url_for('main.documents') }}" class="btn btn-info">Voir les documents</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <a href="{{ url_for('main.documents') }}" class="btn btn-outline-secondary">← Retour aux documents</a>
+                <a href="{{ url_for('main.upload') }}" class="btn btn-success">📤 Nouveau document</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

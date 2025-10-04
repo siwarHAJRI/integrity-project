@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Accueil - Système d'Intégrité{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="jumbotron bg-light p-5 rounded">
+            <h1 class="display-4">🔒 Système d'Intégrité des Documents</h1>
+            <p class="lead">Protégez vos documents contre les altérations avec la technologie blockchain.</p>
+            <hr class="my-4">
+            <p>Enregistrez, vérifiez et auditez vos documents en toute sécurité.</p>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-md-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <h5 class="card-title">📁 Documents</h5>
+                <p class="card-text">Consultez tous les documents enregistrés</p>
+                <!-- CORRIGÉ : url_for('main.documents') -->
+                <a href="{{ url_for('main.documents') }}" class="btn btn-outline-primary">Voir les documents</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <h5 class="card-title">📤 Upload</h5>
+                <p class="card-text">Enregistrez un nouveau document</p>
+                <!-- CORRIGÉ : url_for('main.upload') -->
+                <a href="{{ url_for('main.upload') }}" class="btn btn-outline-success">Uploader un document</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <h5 class="card-title">🔍 Vérifier</h5>
+                <p class="card-text">Vérifiez un document spécifique</p>
+                <!-- CORRIGÉ : url_for('main.verify') -->
+                <a href="{{ url_for('main.verify') }}" class="btn btn-outline-warning mt-3">Vérifier un document</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>📈 Statut du Système</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <h6>Documents</h6>
+                        <span class="badge bg-primary">{{ stats.total_documents }}</span>
+                    </div>
+                    <div class="col-md-3">
+                        <h6>Blocs Blockchain</h6>
+                        <span class="badge bg-secondary">{{ stats.total_blocks }}</span>
+                    </div>
+                    <div class="col-md-3">
+                        <h6>Intégrité</h6>
+                        <span class="badge bg-{{ 'success' if stats.is_valid else 'danger' }}">
+                            {{ '✅ VALIDE' if stats.is_valid else '❌ INVALIDE' }}
+                        </span>
+                    </div>
+                    <div class="col-md-3">
+                        <h6>Documents Vérifiés</h6>
+                        <span class="badge bg-success">{{ stats.document_blocks }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
