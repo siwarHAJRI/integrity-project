@@ -1,0 +1,382 @@
+<!-- presentation/templates/view_document.html -->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ document.filename }} - Document Integrity</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --success-gradient: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
+        }
+        
+        body {
+            background: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .document-hero {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 2rem 0;
+            border-radius: 0 0 20px 20px;
+            margin-bottom: 2rem;
+        }
+        
+        .info-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 1.5rem;
+        }
+        
+        .hash-display {
+            font-family: 'Courier New', monospace;
+            font-size: 0.8rem;
+            background: rgba(0,0,0,0.05);
+            padding: 0.75rem;
+            border-radius: 8px;
+            word-break: break-all;
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+        
+        .btn-gradient {
+            background: var(--primary-gradient);
+            border: none;
+            color: white;
+            padding: 10px 25px;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+            color: white;
+        }
+        
+        .btn-success-custom {
+            background: var(--success-gradient);
+            border: none;
+            color: white;
+            padding: 10px 25px;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-success-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(78, 205, 196, 0.3);
+            color: white;
+        }
+        
+        .file-icon-large {
+            width: 80px;
+            height: 80px;
+            background: var(--primary-gradient);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            margin: 0 auto 1rem;
+        }
+        
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('main.index') }}">
+                <i class="fas fa-shield-alt me-2"></i>
+                Document Integrity
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="{{ url_for('main.index') }}">Accueil</a>
+                <a class="nav-link" href="{{ url_for('main.documents') }}">Mes Documents</a>
+                <a class="nav-link active" href="#">Détails Document</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="document-hero">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="h3 fw-bold mb-2">
+                        <i class="fas fa-file me-2"></i>
+                        {{ document.filename }}
+                    </h1>
+                    <p class="mb-0 opacity-90">
+                        Détails complets et gestion du document sécurisé
+                    </p>
+                </div>
+                <div class="col-md-4 text-end">
+                    {% if blockchain_record and blockchain_record.integrity_verified %}
+                    <span class="status-badge bg-success">
+                        <i class="fas fa-check-circle me-1"></i>INTÈGRE
+                    </span>
+                    {% else %}
+                    <span class="status-badge bg-warning text-dark">
+                        <i class="fas fa-exclamation-triangle me-1"></i>À VÉRIFIER
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="row">
+            <!-- Informations Principales -->
+            <div class="col-md-8">
+                <div class="info-card">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-info-circle me-2"></i>
+                            Informations du Document
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <strong>Nom du fichier:</strong>
+                                <p class="mb-2">{{ document.filename }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Type:</strong>
+                                <p class="mb-2">
+                                    {% set file_ext = document.filename.split('.')[-1] if '.' in document.filename else 'Inconnu' %}
+                                    {{ file_ext|upper }} File
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <strong>Taille:</strong>
+                                <p class="mb-2">{{ document.file_size|filesizeformat }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Date d'upload:</strong>
+                                <p class="mb-2">{{ document.upload_date }}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <strong>Description:</strong>
+                                <p class="mb-2">
+                                    {% if document.description %}
+                                        {{ document.description }}
+                                    {% else %}
+                                        <span class="text-muted fst-italic">Aucune description</span>
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-12">
+                                <strong>Hash SHA-256:</strong>
+                                <div class="hash-display">
+                                    {{ document.file_hash }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Informations Blockchain -->
+                {% if blockchain_record %}
+                <div class="info-card">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-link me-2"></i>
+                            Informations Blockchain
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <strong>Bloc #:</strong>
+                                <p class="mb-2">{{ blockchain_record.blockchain_record.index }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Statut:</strong>
+                                <p class="mb-2">
+                                    {% if blockchain_record.integrity_verified %}
+                                        <span class="badge bg-success">✅ Intégrité Vérifiée</span>
+                                    {% else %}
+                                        <span class="badge bg-warning text-dark">⚠️ À Vérifier</span>
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-12">
+                                <strong>Hash du Bloc:</strong>
+                                <div class="hash-display">
+                                    {{ blockchain_record.blockchain_record.hash }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Actions Rapides -->
+            <div class="col-md-4">
+                <div class="info-card">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-bolt me-2"></i>
+                            Actions Rapides
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="file-icon-large">
+                            <i class="fas fa-file"></i>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <!-- Téléchargement -->
+                            <a href="{{ url_for('main.download_document', document_id=document.id) }}" 
+                               class="btn btn-success-custom">
+                                <i class="fas fa-download me-2"></i>
+                                Télécharger
+                            </a>
+                            
+                            <!-- Prévisualisation -->
+                            <a href="{{ url_for('main.preview_document', document_id=document.id) }}" 
+                               class="btn btn-gradient">
+                                <i class="fas fa-eye me-2"></i>
+                                Prévisualiser
+                            </a>
+                            
+                            <!-- Vérification -->
+                            <a href="{{ url_for('main.verify_document_by_id', document_id=document.id) }}" 
+                               class="btn btn-outline-primary">
+                                <i class="fas fa-search me-2"></i>
+                                Vérifier l'Intégrité
+                            </a>
+                            
+                            <!-- Retour -->
+                            <a href="{{ url_for('main.documents') }}" 
+                               class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>
+                                Retour aux Documents
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Statut de Sécurité -->
+                <div class="info-card">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-shield-alt me-2"></i>
+                            Statut de Sécurité
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span>Enregistrement Blockchain:</span>
+                                {% if blockchain_record %}
+                                <span class="badge bg-success">✅ Présent</span>
+                                {% else %}
+                                <span class="badge bg-danger">❌ Absent</span>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span>Intégrité Vérifiée:</span>
+                                {% if blockchain_record and blockchain_record.integrity_verified %}
+                                <span class="badge bg-success">✅ Valide</span>
+                                {% else %}
+                                <span class="badge bg-warning text-dark">⚠️ Non Vérifié</span>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span>Propriétaire:</span>
+                                <span class="badge bg-info">Vous</span>
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-info small mb-0">
+                            <i class="fas fa-info-circle me-1"></i>
+                            Ce document est protégé par la blockchain depuis le {{ document.upload_date }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions Supplémentaires -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="info-card">
+                    <div class="card-body text-center">
+                        <h6 class="mb-3">Actions Supplémentaires</h6>
+                        <div class="d-flex justify-content-center gap-3 flex-wrap">
+                            <a href="{{ url_for('main.audit') }}" class="btn btn-outline-info">
+                                <i class="fas fa-search me-2"></i>
+                                Audit Complet
+                            </a>
+                            <a href="{{ url_for('main.upload') }}" class="btn btn-outline-success">
+                                <i class="fas fa-cloud-upload-alt me-2"></i>
+                                Nouveau Document
+                            </a>
+                            <a href="{{ url_for('main.verify') }}" class="btn btn-outline-primary">
+                                <i class="fas fa-check-circle me-2"></i>
+                                Vérifier un Fichier
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-light mt-5 py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>
+                        <i class="fas fa-shield-alt me-2"></i>
+                        Document Integrity System
+                    </h5>
+                    <p class="mb-0 opacity-75">
+                        Détails Document • Protection Blockchain • Sécurité Maximale
+                    </p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="mb-0 opacity-75">
+                        &copy; 2024 Document Integrity System. Document #{{ document.id }}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

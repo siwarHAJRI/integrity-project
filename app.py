@@ -1,4 +1,4 @@
-# app.py
+# app.py - MIS À JOUR POUR BASE DE DONNÉES
 import sys
 import os
 
@@ -7,7 +7,7 @@ sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 from flask import Flask
 import secrets
-from data.database import DocumentRepository
+from data.database import Database
 from data.blockchain import BlockchainRepository
 from application.services import DocumentService
 from presentation.routes import create_routes
@@ -38,15 +38,18 @@ def create_app():
             f.write(app.secret_key)
     
     # Initialisation des repositories (Tier 3)
-    document_repo = DocumentRepository()
+    database = Database()  # Utilise la nouvelle classe Database unifiée
     blockchain_repo = BlockchainRepository(DATA_DIR)
     
     # Initialisation des services (Tier 2)
-    document_service = DocumentService(document_repo, blockchain_repo)
+    document_service = DocumentService(database, blockchain_repo)
     
     # Enregistrement des routes (Tier 1)
     routes_bp = create_routes(document_service)
     app.register_blueprint(routes_bp)
+    
+    # Initialiser le gestionnaire de login
+    routes_bp.init_login_manager(app)
     
     # Filtre template pour le formatage des dates
     @app.template_filter('datetime')
@@ -61,6 +64,7 @@ def create_app():
     print(f"📊 Tier Présentation: Routes Flask")
     print(f"⚙️  Tier Application: Services métier") 
     print(f"🗄️  Tier Données: SQLite + Blockchain")
+    print(f"🔐 Authentification MFA: Activée")
     print(f"📁 Templates: {template_dir}")
     print(f"📁 Static: {static_dir}")
     print("=" * 60)

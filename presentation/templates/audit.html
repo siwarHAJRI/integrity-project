@@ -1,154 +1,1099 @@
+<!-- templates/audit.html -->
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Audit Complet - Système d'Intégrité</title>
+    <title>Audit Blockchain - Document Integrity System</title>
+    
+    <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
     <style>
-        .audit-container {
-            max-width: 1200px;
-            margin: 2rem auto;
-            padding: 2rem;
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --success-gradient: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
+            --danger-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
         }
-        .blockchain-status {
-            padding: 1.5rem;
-            border-radius: 10px;
-            margin-bottom: 2rem;
+        
+        body {
+            background: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
-        .blockchain-valid {
-            background-color: #d4edda;
-            border: 2px solid #c3e6cb;
+        
+        .navbar-brand {
+            font-weight: 700;
         }
-        .blockchain-invalid {
-            background-color: #f8d7da;
-            border: 2px solid #f5c6cb;
+        
+        .audit-hero {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 3rem 0;
+            border-radius: 0 0 30px 30px;
+            margin-bottom: 3rem;
         }
+        
+        .status-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .status-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+        
+        .block-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+            border-left: 4px solid #667eea;
+        }
+        
+        .block-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        }
+        
+        .block-card.genesis {
+            border-left-color: #28a745;
+            background: linear-gradient(135deg, #f8fff9 0%, #e8f5e8 100%);
+        }
+        
+        .block-card.document {
+            border-left-color: #007bff;
+            background: linear-gradient(135deg, #f8fbff 0%, #e8f1ff 100%);
+        }
+        
         .hash-display {
             font-family: 'Courier New', monospace;
-            font-size: 0.85rem;
-            background-color: #f8f9fa;
+            font-size: 0.8rem;
+            background: rgba(0,0,0,0.05);
             padding: 0.5rem;
-            border-radius: 5px;
+            border-radius: 8px;
             word-break: break-all;
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        
+        .integrity-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .btn-gradient {
+            background: var(--primary-gradient);
+            border: none;
+            color: white;
+            padding: 10px 25px;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+            color: white;
+        }
+        
+        .chain-connector {
+            position: relative;
+            margin: 0 auto 1rem;
+            width: 2px;
+            height: 20px;
+            background: #667eea;
+        }
+        
+        .chain-connector::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 10px;
+            height: 10px;
+            background: #667eea;
+            border-radius: 50%;
+        }
+        
+        .last-connector {
+            height: 10px;
+        }
+        
+        .last-connector::after {
+            display: none;
+        }
+        
+        .floating-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .pulse-valid {
+            animation: pulse-valid 2s infinite;
+        }
+        
+        @keyframes pulse-valid {
+            0% { box-shadow: 0 0 0 0 rgba(40, 167, 69, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(40, 167, 69, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(40, 167, 69, 0); }
+        }
+        
+        .pulse-invalid {
+            animation: pulse-invalid 2s infinite;
+        }
+        
+        @keyframes pulse-invalid {
+            0% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(220, 53, 69, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0); }
+        }
+
+        .user-badge {
+            font-size: 0.8rem;
+            padding: 0.3rem 0.8rem;
         }
     </style>
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
         <div class="container">
-            <!-- CORRIGÉ : url_for('main.index') -->
             <a class="navbar-brand" href="{{ url_for('main.index') }}">
-                🔒 Système d'Intégrité
+                <i class="fas fa-shield-alt me-2"></i>
+                Document Integrity
             </a>
             <div class="navbar-nav ms-auto">
-                <!-- CORRIGÉ : Toutes les routes avec 'main.' -->
-                <a class="nav-link" href="{{ url_for('main.index') }}">🏠 Accueil</a>
-                <a class="nav-link" href="{{ url_for('main.documents') }}">📁 Documents</a>
-                <a class="nav-link active" href="{{ url_for('main.audit') }}">📊 Audit</a>
+                <a class="nav-link" href="{{ url_for('main.index') }}">
+                    <i class="fas fa-home me-1"></i>Accueil
+                </a>
+                <a class="nav-link" href="{{ url_for('main.documents') }}">
+                    <i class="fas fa-folder me-1"></i>Documents
+                </a>
+                <a class="nav-link active" href="{{ url_for('main.audit') }}">
+                    <i class="fas fa-search me-1"></i>Audit
+                </a>
+                {% if current_user.is_authenticated %}
+                <a class="nav-link" href="{{ url_for('main.logout') }}">
+                    <i class="fas fa-sign-out-alt me-1"></i>Déconnexion
+                </a>
+                {% endif %}
             </div>
         </div>
     </nav>
 
-    <div class="audit-container">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h1>📊 Rapport d'Audit Complet</h1>
-            <div>
-                <!-- CORRIGÉ : url_for('main.documents') -->
-                <a href="{{ url_for('main.documents') }}" class="btn btn-outline-primary">← Retour aux documents</a>
+    <!-- Hero Section -->
+    <div class="audit-hero">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <h1 class="display-5 fw-bold mb-3">
+                        <i class="fas fa-search-dollar floating-animation me-3"></i>
+                        Audit Blockchain Complet
+                    </h1>
+                    <p class="lead mb-4 opacity-90">
+                        Surveillance en temps réel de l'intégrité de votre blockchain.
+                        Vérifiez chaque transaction et chaque bloc sécurisé.
+                    </p>
+                </div>
+                <div class="col-lg-4 text-center">
+                    <i class="fas fa-link" style="font-size: 6rem; opacity: 0.9;"></i>
+                </div>
             </div>
         </div>
-        
-        <!-- État de la Blockchain -->
-        <div class="blockchain-status {% if stats.is_valid %}blockchain-valid{% else %}blockchain-invalid{% endif %}">
-            <h3>État de la Blockchain</h3>
-            {% if stats.is_valid %}
-                <h4 class="text-success">✅ VALIDE</h4>
-                <p class="mb-0">Tous les blocs sont intègres et correctement chaînés.</p>
-            {% else %}
-                <h4 class="text-danger">❌ INVALIDE</h4>
-                <p class="mb-0">La blockchain a été altérée. L'intégrité des données est compromise.</p>
-            {% endif %}
+    </div>
+
+    <div class="container">
+        <!-- Statut Global -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <div class="status-card p-4 {% if stats.is_valid %}bg-success text-white pulse-valid{% else %}bg-danger text-white pulse-invalid{% endif %}">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h3 class="mb-2">
+                                {% if stats.is_valid %}
+                                    <i class="fas fa-check-circle me-2"></i>
+                                    Système Validé
+                                {% else %}
+                                    <i class="fas fa-exclamation-triangle me-2"></i>
+                                    Alerte d'Intégrité
+                                {% endif %}
+                            </h3>
+                            <p class="mb-0">
+                                {% if stats.is_valid %}
+                                    ✅ Tous les blocs sont intègres et correctement chaînés. Votre système est sécurisé.
+                                {% else %}
+                                    ❌ La blockchain a été altérée. L'intégrité des données est compromise.
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <span class="integrity-badge bg-white {% if stats.is_valid %}text-success{% else %}text-danger{% endif %}">
+                                {% if stats.is_valid %}
+                                    <i class="fas fa-shield-alt me-1"></i>SYSTÈME VALIDE
+                                {% else %}
+                                    <i class="fas fa-bug me-1"></i>SYSTÈME INVALIDE
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Informations Utilisateurs -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-users me-2"></i>
+                            Informations Utilisateurs
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <strong>Utilisateur connecté :</strong>
+                                <div class="mt-1">
+                                    <span class="badge bg-primary fs-6">
+                                        <i class="fas fa-user me-1"></i>
+                                        {{ current_user.username }} (ID: {{ current_user.id }})
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <strong>Vos documents :</strong>
+                                <div class="mt-1">
+                                    <span class="badge bg-success fs-6">
+                                        <i class="fas fa-file me-1"></i>
+                                        {{ stats.total_documents or 0 }} document(s)
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <strong>Utilisateurs total :</strong>
+                                <div class="mt-1">
+                                    <span class="badge bg-info fs-6">
+                                        <i class="fas fa-users me-1"></i>
+                                        {{ stats.total_users or 0 }} utilisateur(s)
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- Statistiques -->
-        <div class="row mb-4">
-            <div class="col-md-3">
-                <div class="card text-center">
-                    <div class="card-body">
-                        <h5 class="card-title">📄 Documents</h5>
-                        <h3 class="text-primary">{{ stats.total_documents or 0 }}</h3>
+        <div class="row mb-5">
+            <div class="col-md-3 mb-4">
+                <div class="status-card text-center p-4 bg-white">
+                    <div class="stat-number text-primary">
+                        {{ stats.total_documents or 0 }}
                     </div>
+                    <h6 class="text-muted">
+                        <i class="fas fa-file me-2"></i>
+                        Documents
+                    </h6>
                 </div>
             </div>
-            <div class="col-md-3">
-                <div class="card text-center">
-                    <div class="card-body">
-                        <h5 class="card-title">⛓️ Blocs</h5>
-                        <h3 class="text-info">{{ stats.total_blocks or 0 }}</h3>
+            <div class="col-md-3 mb-4">
+                <div class="status-card text-center p-4 bg-white">
+                    <div class="stat-number text-info">
+                        {{ stats.total_blocks or 0 }}
                     </div>
+                    <h6 class="text-muted">
+                        <i class="fas fa-cube me-2"></i>
+                        Blocs Total
+                    </h6>
                 </div>
             </div>
-            <div class="col-md-3">
-                <div class="card text-center">
-                    <div class="card-body">
-                        <h5 class="card-title">✅ Intègres</h5>
-                        <h3 class="text-success">{{ stats.document_blocks or 0 }}</h3>
+            <div class="col-md-3 mb-4">
+                <div class="status-card text-center p-4 bg-white">
+                    <div class="stat-number text-success">
+                        {{ stats.document_blocks or 0 }}
                     </div>
+                    <h6 class="text-muted">
+                        <i class="fas fa-check-circle me-2"></i>
+                        Documents Vérifiés
+                    </h6>
                 </div>
             </div>
-            <div class="col-md-3">
-                <div class="card text-center">
-                    <div class="card-body">
-                        <h5 class="card-title">🔍 Intégrité</h5>
-                        <h3 class="{% if stats.is_valid %}text-success{% else %}text-danger{% endif %}">
-                            {{ 'VALIDE' if stats.is_valid else 'INVALIDE' }}
-                        </h3>
+            <div class="col-md-3 mb-4">
+                <div class="status-card text-center p-4 bg-white">
+                    <div class="stat-number {% if stats.is_valid %}text-success{% else %}text-danger{% endif %}">
+                        {{ '✓' if stats.is_valid else '✗' }}
                     </div>
+                    <h6 class="text-muted">
+                        <i class="fas fa-shield-alt me-2"></i>
+                        Intégrité
+                    </h6>
                 </div>
             </div>
         </div>
 
         <!-- Chaîne de Blocs -->
-        <h3 class="mb-3">⛓️ Chaîne de Blocs</h3>
+        <div class="row">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3>
+                        <i class="fas fa-link me-2"></i>
+                        Chaîne de Blocs
+                    </h3>
+                    <span class="badge bg-primary">
+                        {{ blocks|length }} blocs
+                    </span>
+                </div>
+
+                {% if blocks %}
+                    {% for block in blocks %}
+                        <!-- Connecteur de chaîne -->
+                        {% if not loop.first %}
+                        <div class="chain-connector {% if loop.last %}last-connector{% endif %}"></div>
+                        {% endif %}
+                        
+                        <!-- Carte de bloc -->
+                        <div class="block-card {% if block.index == 0 %}genesis{% else %}document{% endif %}">
+                            <div class="card-body">
+                                <div class="row align-items-center">
+                                    <div class="col-md-2 text-center">
+                                        <div class="mb-3">
+                                            <span class="badge {% if block.index == 0 %}bg-success{% else %}bg-primary{% endif %} fs-6">
+                                                #{{ block.index }}
+                                            </span>
+                                        </div>
+                                        <small class="text-muted">
+                                            <i class="fas fa-clock me-1"></i>
+                                            {% if block.timestamp %}
+                                                {{ block.timestamp|string|truncate(16, True, '') }}
+                                            {% else %}
+                                                N/A
+                                            {% endif %}
+                                        </small>
+                                    </div>
+                                    
+                                    <div class="col-md-10">
+                                        {% if block.index == 0 %}
+                                            <h5 class="text-success">
+                                                <i class="fas fa-seedling me-2"></i>
+                                                Genesis Block
+                                            </h5>
+                                            <p class="text-muted mb-3">{{ block.data.description or 'Bloc initial de la blockchain' }}</p>
+                                        {% else %}
+                                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                                <h5 class="text-primary">
+                                                    <i class="fas fa-file-contract me-2"></i>
+                                                    Document #{{ block.data.document_id or 'N/A' }}
+                                                </h5>
+                                                <!-- Badge Utilisateur -->
+                                                {% if block.data.username %}
+                                                <span class="badge bg-secondary user-badge">
+                                                    <i class="fas fa-user me-1"></i>
+                                                    {{ block.data.username }}
+                                                    {% if block.data.user_id %}
+                                                        (ID: {{ block.data.user_id }})
+                                                    {% endif %}
+                                                </span>
+                                                {% endif %}
+                                            </div>
+                                            
+                                            <div class="row mb-3">
+                                                <div class="col-md-6">
+                                                    <strong>Description:</strong>
+                                                    <p class="mb-2">{{ block.data.description or 'Aucune description' }}</p>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <strong>Hash des données:</strong>
+                                                    <div class="hash-display mb-2">
+                                                        {% if block.data.data_hash %}
+                                                            {{ block.data.data_hash[:40] }}...
+                                                        {% else %}
+                                                            Hash non disponible
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        {% endif %}
+                                        
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <strong>Hash du bloc:</strong>
+                                                <div class="hash-display">
+                                                    {% if block.hash %}
+                                                        {{ block.hash[:40] }}...
+                                                    {% else %}
+                                                        Hash non disponible
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <strong>Hash précédent:</strong>
+                                                <div class="hash-display">
+                                                    {% if block.previous_hash %}
+                                                        {{ block.previous_hash[:40] }}...
+                                                    {% else %}
+                                                        Genesis
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <!-- Aucun bloc -->
+                    <div class="status-card text-center py-5 bg-white">
+                        <i class="fas fa-inbox" style="font-size: 4rem;"></i>
+                        <h4 class="mt-3 text-muted">Aucun bloc trouvé</h4>
+                        <p class="text-muted mb-4">La blockchain est vide ou n'a pas pu être chargée.</p>
+                        <a href="{{ url_for('main.upload') }}" class="btn btn-gradient">
+                            <i class="fas fa-cloud-upload-alt me-2"></i>
+                            Créer le premier document
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="row mt-5">
+            <div class="col-12 text-center">
+                <div class="d-flex justify-content-center gap-3 flex-wrap">
+                    <a href="{{ url_for('main.index') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-home me-2"></i>
+                        Retour à l'accueil
+                    </a>
+                    <a href="{{ url_for('main.documents') }}" class="btn btn-gradient">
+                        <i class="fas fa-folder me-2"></i>
+                        Voir mes documents
+                    </a>
+                    <a href="{{ url_for('main.upload') }}" class="btn btn-success">
+                        <i class="fas fa-cloud-upload-alt me-2"></i>
+                        Nouveau document
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-light mt-5 py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>
+                        <i class="fas fa-shield-alt me-2"></i>
+                        Document Integrity System
+                    </h5>
+                    <p class="mb-0 opacity-75">
+                        Audit Blockchain • Surveillance en Temps Réel • Sécurité Maximale
+                    </p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="mb-0 opacity-75">
+                        &copy; 2024 Document Integrity System. Audit Complet.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+    // Animation des cartes au scroll
+    document.addEventListener('DOMContentLoaded', function() {
+        const blockCards = document.querySelectorAll('.block-card');
         
-        {% if blocks %}
-            {% for block in blocks %}
-                <div class="card mb-3">
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateX(0)';
+                }
+            });
+        }, { threshold: 0.1 });
+        
+        blockCards.forEach(card => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateX(-50px)';
+            card.style.transition = 'all 0.6s ease';
+            observer.observe(card);
+        });
+    });
+    </script>
+</body>
+</html><!-- templates/audit.html -->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audit Blockchain - Document Integrity System</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --success-gradient: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
+            --danger-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        body {
+            background: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+        }
+        
+        .audit-hero {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 3rem 0;
+            border-radius: 0 0 30px 30px;
+            margin-bottom: 3rem;
+        }
+        
+        .status-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .status-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+        
+        .block-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+            border-left: 4px solid #667eea;
+        }
+        
+        .block-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        }
+        
+        .block-card.genesis {
+            border-left-color: #28a745;
+            background: linear-gradient(135deg, #f8fff9 0%, #e8f5e8 100%);
+        }
+        
+        .block-card.document {
+            border-left-color: #007bff;
+            background: linear-gradient(135deg, #f8fbff 0%, #e8f1ff 100%);
+        }
+        
+        .hash-display {
+            font-family: 'Courier New', monospace;
+            font-size: 0.8rem;
+            background: rgba(0,0,0,0.05);
+            padding: 0.5rem;
+            border-radius: 8px;
+            word-break: break-all;
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        
+        .integrity-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .btn-gradient {
+            background: var(--primary-gradient);
+            border: none;
+            color: white;
+            padding: 10px 25px;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+            color: white;
+        }
+        
+        .chain-connector {
+            position: relative;
+            margin: 0 auto 1rem;
+            width: 2px;
+            height: 20px;
+            background: #667eea;
+        }
+        
+        .chain-connector::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 10px;
+            height: 10px;
+            background: #667eea;
+            border-radius: 50%;
+        }
+        
+        .last-connector {
+            height: 10px;
+        }
+        
+        .last-connector::after {
+            display: none;
+        }
+        
+        .floating-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .pulse-valid {
+            animation: pulse-valid 2s infinite;
+        }
+        
+        @keyframes pulse-valid {
+            0% { box-shadow: 0 0 0 0 rgba(40, 167, 69, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(40, 167, 69, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(40, 167, 69, 0); }
+        }
+        
+        .pulse-invalid {
+            animation: pulse-invalid 2s infinite;
+        }
+        
+        @keyframes pulse-invalid {
+            0% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(220, 53, 69, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0); }
+        }
+
+        .user-badge {
+            font-size: 0.8rem;
+            padding: 0.3rem 0.8rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('main.index') }}">
+                <i class="fas fa-shield-alt me-2"></i>
+                Document Integrity
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="{{ url_for('main.index') }}">
+                    <i class="fas fa-home me-1"></i>Accueil
+                </a>
+                <a class="nav-link" href="{{ url_for('main.documents') }}">
+                    <i class="fas fa-folder me-1"></i>Documents
+                </a>
+                <a class="nav-link active" href="{{ url_for('main.audit') }}">
+                    <i class="fas fa-search me-1"></i>Audit
+                </a>
+                {% if current_user.is_authenticated %}
+                <a class="nav-link" href="{{ url_for('main.logout') }}">
+                    <i class="fas fa-sign-out-alt me-1"></i>Déconnexion
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="audit-hero">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <h1 class="display-5 fw-bold mb-3">
+                        <i class="fas fa-search-dollar floating-animation me-3"></i>
+                        Audit Blockchain Complet
+                    </h1>
+                    <p class="lead mb-4 opacity-90">
+                        Surveillance en temps réel de l'intégrité de votre blockchain.
+                        Vérifiez chaque transaction et chaque bloc sécurisé.
+                    </p>
+                </div>
+                <div class="col-lg-4 text-center">
+                    <i class="fas fa-link" style="font-size: 6rem; opacity: 0.9;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Statut Global -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <div class="status-card p-4 {% if stats.is_valid %}bg-success text-white pulse-valid{% else %}bg-danger text-white pulse-invalid{% endif %}">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h3 class="mb-2">
+                                {% if stats.is_valid %}
+                                    <i class="fas fa-check-circle me-2"></i>
+                                    Système Validé
+                                {% else %}
+                                    <i class="fas fa-exclamation-triangle me-2"></i>
+                                    Alerte d'Intégrité
+                                {% endif %}
+                            </h3>
+                            <p class="mb-0">
+                                {% if stats.is_valid %}
+                                    ✅ Tous les blocs sont intègres et correctement chaînés. Votre système est sécurisé.
+                                {% else %}
+                                    ❌ La blockchain a été altérée. L'intégrité des données est compromise.
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <span class="integrity-badge bg-white {% if stats.is_valid %}text-success{% else %}text-danger{% endif %}">
+                                {% if stats.is_valid %}
+                                    <i class="fas fa-shield-alt me-1"></i>SYSTÈME VALIDE
+                                {% else %}
+                                    <i class="fas fa-bug me-1"></i>SYSTÈME INVALIDE
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Informations Utilisateurs -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-users me-2"></i>
+                            Informations Utilisateurs
+                        </h5>
+                    </div>
                     <div class="card-body">
                         <div class="row">
-                            <div class="col-md-2">
-                                <h5>Bloc #{{ block.index }}</h5>
-                                <small class="text-muted">{{ block.timestamp|datetime }}</small>
+                            <div class="col-md-4">
+                                <strong>Utilisateur connecté :</strong>
+                                <div class="mt-1">
+                                    <span class="badge bg-primary fs-6">
+                                        <i class="fas fa-user me-1"></i>
+                                        {{ current_user.username }} (ID: {{ current_user.id }})
+                                    </span>
+                                </div>
                             </div>
-                            <div class="col-md-10">
-                                {% if block.index == 0 %}
-                                    <h6>Genesis Block</h6>
-                                    <p>{{ block.data.description }}</p>
-                                {% else %}
-                                    <h6>Document ID: {{ block.data.document_id }}</h6>
-                                    <p><strong>Description:</strong> {{ block.data.description }}</p>
-                                    <p><strong>Hash données:</strong> 
-                                        <span class="hash-display">{{ block.data.data_hash[:30] }}...</span>
-                                    </p>
-                                {% endif %}
-                                <p class="mb-1"><strong>Hash du bloc:</strong> 
-                                    <span class="hash-display">{{ block.hash[:30] }}...</span>
-                                </p>
-                                <p class="mb-0"><strong>Hash précédent:</strong> 
-                                    <span class="hash-display">{{ block.previous_hash[:30] }}...</span>
-                                </p>
+                            <div class="col-md-4">
+                                <strong>Vos documents :</strong>
+                                <div class="mt-1">
+                                    <span class="badge bg-success fs-6">
+                                        <i class="fas fa-file me-1"></i>
+                                        {{ stats.total_documents or 0 }} document(s)
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <strong>Utilisateurs total :</strong>
+                                <div class="mt-1">
+                                    <span class="badge bg-info fs-6">
+                                        <i class="fas fa-users me-1"></i>
+                                        {{ stats.total_users or 0 }} utilisateur(s)
+                                    </span>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            {% endfor %}
-        {% else %}
-            <div class="alert alert-info">
-                <h5>Aucun bloc dans la blockchain</h5>
-                <p>La blockchain est vide ou n'a pas pu être chargée.</p>
             </div>
-        {% endif %}
+        </div>
+
+        <!-- Statistiques -->
+        <div class="row mb-5">
+            <div class="col-md-3 mb-4">
+                <div class="status-card text-center p-4 bg-white">
+                    <div class="stat-number text-primary">
+                        {{ stats.total_documents or 0 }}
+                    </div>
+                    <h6 class="text-muted">
+                        <i class="fas fa-file me-2"></i>
+                        Documents
+                    </h6>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="status-card text-center p-4 bg-white">
+                    <div class="stat-number text-info">
+                        {{ stats.total_blocks or 0 }}
+                    </div>
+                    <h6 class="text-muted">
+                        <i class="fas fa-cube me-2"></i>
+                        Blocs Total
+                    </h6>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="status-card text-center p-4 bg-white">
+                    <div class="stat-number text-success">
+                        {{ stats.document_blocks or 0 }}
+                    </div>
+                    <h6 class="text-muted">
+                        <i class="fas fa-check-circle me-2"></i>
+                        Documents Vérifiés
+                    </h6>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="status-card text-center p-4 bg-white">
+                    <div class="stat-number {% if stats.is_valid %}text-success{% else %}text-danger{% endif %}">
+                        {{ '✓' if stats.is_valid else '✗' }}
+                    </div>
+                    <h6 class="text-muted">
+                        <i class="fas fa-shield-alt me-2"></i>
+                        Intégrité
+                    </h6>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chaîne de Blocs -->
+        <div class="row">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3>
+                        <i class="fas fa-link me-2"></i>
+                        Chaîne de Blocs
+                    </h3>
+                    <span class="badge bg-primary">
+                        {{ blocks|length }} blocs
+                    </span>
+                </div>
+
+                {% if blocks %}
+                    {% for block in blocks %}
+                        <!-- Connecteur de chaîne -->
+                        {% if not loop.first %}
+                        <div class="chain-connector {% if loop.last %}last-connector{% endif %}"></div>
+                        {% endif %}
+                        
+                        <!-- Carte de bloc -->
+                        <div class="block-card {% if block.index == 0 %}genesis{% else %}document{% endif %}">
+                            <div class="card-body">
+                                <div class="row align-items-center">
+                                    <div class="col-md-2 text-center">
+                                        <div class="mb-3">
+                                            <span class="badge {% if block.index == 0 %}bg-success{% else %}bg-primary{% endif %} fs-6">
+                                                #{{ block.index }}
+                                            </span>
+                                        </div>
+                                        <small class="text-muted">
+                                            <i class="fas fa-clock me-1"></i>
+                                            {% if block.timestamp %}
+                                                {{ block.timestamp|string|truncate(16, True, '') }}
+                                            {% else %}
+                                                N/A
+                                            {% endif %}
+                                        </small>
+                                    </div>
+                                    
+                                    <div class="col-md-10">
+                                        {% if block.index == 0 %}
+                                            <h5 class="text-success">
+                                                <i class="fas fa-seedling me-2"></i>
+                                                Genesis Block
+                                            </h5>
+                                            <p class="text-muted mb-3">{{ block.data.description or 'Bloc initial de la blockchain' }}</p>
+                                        {% else %}
+                                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                                <h5 class="text-primary">
+                                                    <i class="fas fa-file-contract me-2"></i>
+                                                    Document #{{ block.data.document_id or 'N/A' }}
+                                                </h5>
+                                                <!-- Badge Utilisateur -->
+                                                {% if block.data.username %}
+                                                <span class="badge bg-secondary user-badge">
+                                                    <i class="fas fa-user me-1"></i>
+                                                    {{ block.data.username }}
+                                                    {% if block.data.user_id %}
+                                                        (ID: {{ block.data.user_id }})
+                                                    {% endif %}
+                                                </span>
+                                                {% endif %}
+                                            </div>
+                                            
+                                            <div class="row mb-3">
+                                                <div class="col-md-6">
+                                                    <strong>Description:</strong>
+                                                    <p class="mb-2">{{ block.data.description or 'Aucune description' }}</p>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <strong>Hash des données:</strong>
+                                                    <div class="hash-display mb-2">
+                                                        {% if block.data.data_hash %}
+                                                            {{ block.data.data_hash[:40] }}...
+                                                        {% else %}
+                                                            Hash non disponible
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        {% endif %}
+                                        
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <strong>Hash du bloc:</strong>
+                                                <div class="hash-display">
+                                                    {% if block.hash %}
+                                                        {{ block.hash[:40] }}...
+                                                    {% else %}
+                                                        Hash non disponible
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <strong>Hash précédent:</strong>
+                                                <div class="hash-display">
+                                                    {% if block.previous_hash %}
+                                                        {{ block.previous_hash[:40] }}...
+                                                    {% else %}
+                                                        Genesis
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <!-- Aucun bloc -->
+                    <div class="status-card text-center py-5 bg-white">
+                        <i class="fas fa-inbox" style="font-size: 4rem;"></i>
+                        <h4 class="mt-3 text-muted">Aucun bloc trouvé</h4>
+                        <p class="text-muted mb-4">La blockchain est vide ou n'a pas pu être chargée.</p>
+                        <a href="{{ url_for('main.upload') }}" class="btn btn-gradient">
+                            <i class="fas fa-cloud-upload-alt me-2"></i>
+                            Créer le premier document
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="row mt-5">
+            <div class="col-12 text-center">
+                <div class="d-flex justify-content-center gap-3 flex-wrap">
+                    <a href="{{ url_for('main.index') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-home me-2"></i>
+                        Retour à l'accueil
+                    </a>
+                    <a href="{{ url_for('main.documents') }}" class="btn btn-gradient">
+                        <i class="fas fa-folder me-2"></i>
+                        Voir mes documents
+                    </a>
+                    <a href="{{ url_for('main.upload') }}" class="btn btn-success">
+                        <i class="fas fa-cloud-upload-alt me-2"></i>
+                        Nouveau document
+                    </a>
+                </div>
+            </div>
+        </div>
     </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-light mt-5 py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>
+                        <i class="fas fa-shield-alt me-2"></i>
+                        Document Integrity System
+                    </h5>
+                    <p class="mb-0 opacity-75">
+                        Audit Blockchain • Surveillance en Temps Réel • Sécurité Maximale
+                    </p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="mb-0 opacity-75">
+                        &copy; 2024 Document Integrity System. Audit Complet.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+    // Animation des cartes au scroll
+    document.addEventListener('DOMContentLoaded', function() {
+        const blockCards = document.querySelectorAll('.block-card');
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateX(0)';
+                }
+            });
+        }, { threshold: 0.1 });
+        
+        blockCards.forEach(card => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateX(-50px)';
+            card.style.transition = 'all 0.6s ease';
+            observer.observe(card);
+        });
+    });
+    </script>
 </body>
 </html>

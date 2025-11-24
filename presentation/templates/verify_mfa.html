@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">Vérification MFA</h4>
+            </div>
+            <div class="card-body">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+                
+                <p>Entrez le code à 6 chiffres de votre application d'authentification :</p>
+                
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="mfa_token" class="form-label">Code MFA</label>
+                        <input type="text" class="form-control" id="mfa_token" name="mfa_token" 
+                               pattern="[0-9]{6}" maxlength="6" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Vérifier</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

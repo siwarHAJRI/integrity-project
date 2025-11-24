@@ -1,83 +1,569 @@
-{% extends "base.html" %}
-
-{% block title %}Accueil - Système d'Intégrité{% endblock %}
-
-{% block content %}
-<div class="row">
-    <div class="col-12">
-        <div class="jumbotron bg-light p-5 rounded">
-            <h1 class="display-4">🔒 Système d'Intégrité des Documents</h1>
-            <p class="lead">Protégez vos documents contre les altérations avec la technologie blockchain.</p>
-            <hr class="my-4">
-            <p>Enregistrez, vérifiez et auditez vos documents en toute sécurité.</p>
-        </div>
-    </div>
-</div>
-
-<div class="row mt-5">
-    <div class="col-md-4">
-        <div class="card text-center h-100">
-            <div class="card-body">
-                <h5 class="card-title">📁 Documents</h5>
-                <p class="card-text">Consultez tous les documents enregistrés</p>
-                <!-- CORRIGÉ : url_for('main.documents') -->
-                <a href="{{ url_for('main.documents') }}" class="btn btn-outline-primary">Voir les documents</a>
-            </div>
-        </div>
-    </div>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accueil - Système d'Intégrité Blockchain</title>
     
-    <div class="col-md-4">
-        <div class="card text-center h-100">
-            <div class="card-body">
-                <h5 class="card-title">📤 Upload</h5>
-                <p class="card-text">Enregistrez un nouveau document</p>
-                <!-- CORRIGÉ : url_for('main.upload') -->
-                <a href="{{ url_for('main.upload') }}" class="btn btn-outline-success">Uploader un document</a>
-            </div>
-        </div>
-    </div>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     
-    <div class="col-md-4">
-        <div class="card text-center h-100">
-            <div class="card-body">
-                <h5 class="card-title">🔍 Vérifier</h5>
-                <p class="card-text">Vérifiez un document spécifique</p>
-                <!-- CORRIGÉ : url_for('main.verify') -->
-                <a href="{{ url_for('main.verify') }}" class="btn btn-outline-warning mt-3">Vérifier un document</a>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="row mt-4">
-    <div class="col-12">
-        <div class="card">
-            <div class="card-header">
-                <h5>📈 Statut du Système</h5>
-            </div>
-            <div class="card-body">
-                <div class="row">
-                    <div class="col-md-3">
-                        <h6>Documents</h6>
-                        <span class="badge bg-primary">{{ stats.total_documents }}</span>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --success-gradient: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
+            --warning-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --info-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .hero-section {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 4rem 0;
+            border-radius: 0 0 30px 30px;
+            margin-bottom: 3rem;
+        }
+        
+        .feature-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+        
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            text-align: center;
+            border-left: 4px solid #667eea;
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+        
+        .btn-gradient {
+            background: var(--primary-gradient);
+            border: none;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+            color: white;
+        }
+        
+        .btn-logout {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border: none;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-logout:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(245, 87, 108, 0.3);
+            color: white;
+        }
+        
+        .document-table {
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        
+        .badge-gradient {
+            background: var(--primary-gradient);
+            color: white;
+        }
+        
+        .floating-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .user-welcome {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <div class="hero-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <h1 class="display-4 fw-bold mb-4">
+                        <i class="fas fa-shield-alt floating-animation me-3"></i>
+                        Document Integrity
+                    </h1>
+                    <p class="lead mb-4 opacity-90">
+                        Protégez vos documents contre les altérations avec la puissance immuable de la blockchain.
+                        Sécurité enterprise, simplicité d'utilisation.
+                    </p>
+                    
+                    {% if not current_user.is_authenticated %}
+                    <div class="d-flex flex-wrap gap-3">
+                        <a href="{{ url_for('main.register') }}" class="btn btn-light btn-lg px-4 py-3 pulse-animation">
+                            <i class="fas fa-rocket me-2"></i>
+                            Commencer gratuitement
+                        </a>
+                        <a href="{{ url_for('main.login') }}" class="btn btn-outline-light btn-lg px-4 py-3">
+                            <i class="fas fa-sign-in-alt me-2"></i>
+                            Connexion
+                        </a>
                     </div>
-                    <div class="col-md-3">
-                        <h6>Blocs Blockchain</h6>
-                        <span class="badge bg-secondary">{{ stats.total_blocks }}</span>
+                    {% else %}
+                    <!-- Bienvenue utilisateur connecté -->
+                    <div class="user-welcome">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <h4 class="mb-1">👋 Bienvenue, <strong>{{ current_user.username }}</strong> !</h4>
+                                <p class="mb-0 opacity-90">Votre session est sécurisée et active</p>
+                            </div>
+                            <a href="{{ url_for('main.logout') }}" class="btn btn-logout">
+                                <i class="fas fa-sign-out-alt me-2"></i>
+                                Déconnexion
+                            </a>
+                        </div>
                     </div>
-                    <div class="col-md-3">
-                        <h6>Intégrité</h6>
-                        <span class="badge bg-{{ 'success' if stats.is_valid else 'danger' }}">
-                            {{ '✅ VALIDE' if stats.is_valid else '❌ INVALIDE' }}
-                        </span>
+                    
+                    <div class="d-flex flex-wrap gap-3">
+                        <a href="{{ url_for('main.upload') }}" class="btn btn-light btn-lg px-4 py-3">
+                            <i class="fas fa-cloud-upload-alt me-2"></i>
+                            Uploader un document
+                        </a>
+                        <a href="{{ url_for('main.documents') }}" class="btn btn-outline-light btn-lg px-4 py-3">
+                            <i class="fas fa-folder me-2"></i>
+                            Mes documents
+                        </a>
                     </div>
-                    <div class="col-md-3">
-                        <h6>Documents Vérifiés</h6>
-                        <span class="badge bg-success">{{ stats.document_blocks }}</span>
+                    {% endif %}
+                </div>
+                <div class="col-lg-6 text-center">
+                    <div class="position-relative">
+                        <i class="fas fa-lock feature-icon floating-animation" style="font-size: 8rem;"></i>
+                        <div class="position-absolute top-0 start-50 translate-middle">
+                            <i class="fas fa-link text-warning" style="font-size: 3rem;"></i>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
-{% endblock %}
+
+    <div class="container">
+        {% if current_user.is_authenticated %}
+        <!-- DASHBOARD UTILISATEUR CONNECTÉ -->
+        
+        <!-- Statistiques en temps réel -->
+        <div class="row mb-5">
+            <div class="col-md-3 mb-4">
+                <div class="stat-card">
+                    <div class="stat-number">
+                        {% if stats and stats.total_documents is defined %}
+                            {{ stats.total_documents }}
+                        {% else %}
+                            0
+                        {% endif %}
+                    </div>
+                    <div class="text-muted">
+                        <i class="fas fa-file me-2"></i>
+                        Mes Documents
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="stat-card">
+                    <div class="stat-number">
+                        {% if stats and stats.total_blocks is defined %}
+                            {{ stats.total_blocks }}
+                        {% else %}
+                            0
+                        {% endif %}
+                    </div>
+                    <div class="text-muted">
+                        <i class="fas fa-cube me-2"></i>
+                        Blocs Blockchain
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="stat-card">
+                    <div class="stat-number">
+                        {% if stats and stats.document_blocks is defined %}
+                            {{ stats.document_blocks }}
+                        {% else %}
+                            0
+                        {% endif %}
+                    </div>
+                    <div class="text-muted">
+                        <i class="fas fa-check-circle me-2"></i>
+                        Documents Vérifiés
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="stat-card">
+                    <div class="stat-number text-{% if stats and stats.is_valid is defined and stats.is_valid %}success{% else %}danger{% endif %}">
+                        {% if stats and stats.is_valid is defined %}
+                            {{ '✓' if stats.is_valid else '✗' }}
+                        {% else %}
+                            ?
+                        {% endif %}
+                    </div>
+                    <div class="text-muted">
+                        <i class="fas fa-shield-alt me-2"></i>
+                        Intégrité Système
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions rapides -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <h3 class="mb-4">Actions Rapides</h3>
+                <div class="row">
+                    <div class="col-md-4 mb-4">
+                        <div class="feature-card text-center p-4 h-100">
+                            <i class="fas fa-cloud-upload-alt feature-icon"></i>
+                            <h5>Uploader</h5>
+                            <p class="text-muted">Enregistrez un nouveau document dans la blockchain</p>
+                            <a href="{{ url_for('main.upload') }}" class="btn btn-gradient mt-3">
+                                <i class="fas fa-plus me-2"></i>
+                                Nouveau document
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                        <div class="feature-card text-center p-4 h-100">
+                            <i class="fas fa-search feature-icon"></i>
+                            <h5>Vérifier</h5>
+                            <p class="text-muted">Vérifiez l'intégrité d'un document existant</p>
+                            <a href="{{ url_for('main.verify') }}" class="btn btn-gradient mt-3">
+                                <i class="fas fa-check-circle me-2"></i>
+                                Vérifier
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                        <div class="feature-card text-center p-4 h-100">
+                            <i class="fas fa-chart-bar feature-icon"></i>
+                            <h5>Audit</h5>
+                            <p class="text-muted">Consultez l'historique complet de la blockchain</p>
+                            <a href="{{ url_for('main.audit') }}" class="btn btn-gradient mt-3">
+                                <i class="fas fa-list me-2"></i>
+                                Voir l'audit
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Derniers documents -->
+        {% if documents and documents|length > 0 %}
+        <div class="row">
+            <div class="col-12">
+                <div class="card document-table">
+                    <div class="card-header bg-transparent border-bottom-0">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h4 class="mb-0">
+                                <i class="fas fa-history me-2"></i>
+                                Derniers Documents
+                            </h4>
+                            <a href="{{ url_for('main.documents') }}" class="btn btn-outline-primary">
+                                Voir tout
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="ps-4">Document</th>
+                                        <th>Taille</th>
+                                        <th>Date</th>
+                                        <th>Statut</th>
+                                        <th class="pe-4">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for doc in documents[:5] %}
+                                    <tr>
+                                        <td class="ps-4">
+                                            <i class="fas fa-file text-primary me-2"></i>
+                                            <strong>{{ doc.filename }}</strong>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-light text-dark">
+                                                {{ doc.file_size|filesizeformat }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <small class="text-muted">{{ doc.upload_date }}</small>
+                                        </td>
+                                        <td>
+                                            <span class="badge badge-gradient">
+                                                <i class="fas fa-check me-1"></i>
+                                                Horodaté
+                                            </span>
+                                        </td>
+                                        <td class="pe-4">
+                                            <div class="btn-group">
+                                                <a href="{{ url_for('main.verify_document_by_id', document_id=doc.id) }}" 
+                                                   class="btn btn-sm btn-outline-primary">
+                                                    <i class="fas fa-search"></i>
+                                                </a>
+                                                <a href="#" class="btn btn-sm btn-outline-secondary">
+                                                    <i class="fas fa-info-circle"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <!-- Aucun document -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card text-center py-5">
+                    <div class="card-body">
+                        <i class="fas fa-folder-open feature-icon" style="font-size: 4rem;"></i>
+                        <h4 class="mt-3">Aucun document</h4>
+                        <p class="text-muted mb-4">Commencez par uploader votre premier document</p>
+                        <a href="{{ url_for('main.upload') }}" class="btn btn-gradient btn-lg">
+                            <i class="fas fa-cloud-upload-alt me-2"></i>
+                            Uploader mon premier document
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% else %}
+        <!-- PAGE VISITEURS NON CONNECTÉS -->
+        
+        <!-- Fonctionnalités -->
+        <div class="row mb-5">
+            <div class="col-12 text-center mb-5">
+                <h2 class="fw-bold">Pourquoi nous choisir ?</h2>
+                <p class="lead text-muted">Une solution complète pour la protection de vos documents</p>
+            </div>
+            
+            <div class="col-md-4 mb-4">
+                <div class="feature-card text-center p-4 h-100">
+                    <i class="fas fa-lock feature-icon"></i>
+                    <h4>Sécurité Maximale</h4>
+                    <p class="text-muted">
+                        Authentification à deux facteurs et chiffrement de bout en bout 
+                        pour une protection absolue de vos données.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-4">
+                <div class="feature-card text-center p-4 h-100">
+                    <i class="fas fa-link feature-icon"></i>
+                    <h4>Blockchain Immutable</h4>
+                    <p class="text-muted">
+                        Chaque document est horodaté et enregistré dans la blockchain
+                        pour une preuve d'intégrité incontestable.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-4">
+                <div class="feature-card text-center p-4 h-100">
+                    <i class="fas fa-bolt feature-icon"></i>
+                    <h4>Vérification Instantanée</h4>
+                    <p class="text-muted">
+                        Vérifiez l'authenticité de n'importe quel document en quelques secondes
+                        avec notre système de vérification avancé.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- CTA Section -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <div class="card bg-dark text-white">
+                    <div class="card-body p-5 text-center">
+                        <h2 class="mb-3">Prêt à sécuriser vos documents ?</h2>
+                        <p class="lead mb-4">Rejoignez des milliers d'utilisateurs qui font confiance à notre plateforme</p>
+                        <div class="d-flex justify-content-center gap-3 flex-wrap">
+                            <a href="{{ url_for('main.register') }}" class="btn btn-light btn-lg px-5">
+                                <i class="fas fa-user-plus me-2"></i>
+                                Créer un compte gratuit
+                            </a>
+                            <a href="{{ url_for('main.login') }}" class="btn btn-outline-light btn-lg px-5">
+                                <i class="fas fa-sign-in-alt me-2"></i>
+                                Se connecter
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistiques publiques -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body p-5">
+                        <div class="row text-center">
+                            <div class="col-md-3 mb-4">
+                                <div class="stat-number">
+                                    {% if stats and stats.total_blocks is defined %}
+                                        {{ stats.total_blocks }}
+                                    {% else %}
+                                        0
+                                    {% endif %}
+                                </div>
+                                <h6>Blocs Blockchain</h6>
+                                <small class="text-muted">Transactions sécurisées</small>
+                            </div>
+                            <div class="col-md-3 mb-4">
+                                <div class="stat-number text-success">
+                                    {% if stats and stats.is_valid is defined and stats.is_valid %}
+                                        ✓
+                                    {% else %}
+                                        ⚠️
+                                    {% endif %}
+                                </div>
+                                <h6>Intégrité Système</h6>
+                                <small class="text-muted">Status en temps réel</small>
+                            </div>
+                            <div class="col-md-3 mb-4">
+                                <div class="stat-number">
+                                    {% if stats and stats.document_blocks is defined %}
+                                        {{ stats.document_blocks }}
+                                    {% else %}
+                                        0
+                                    {% endif %}
+                                </div>
+                                <h6>Documents Sécurisés</h6>
+                                <small class="text-muted">Protégés contre les altérations</small>
+                            </div>
+                            <div class="col-md-3 mb-4">
+                                <div class="stat-number">24/7</div>
+                                <h6>Disponibilité</h6>
+                                <small class="text-muted">Service toujours actif</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-light mt-5 py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>
+                        <i class="fas fa-shield-alt me-2"></i>
+                        Document Integrity System
+                    </h5>
+                    <p class="mb-0 opacity-75">
+                        Sécurisé par Blockchain • Authentification MFA • Protection Maximale
+                    </p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="mb-0 opacity-75">
+                        &copy; 2024 Document Integrity System. Tous droits réservés.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+    // Animation au scroll
+    document.addEventListener('DOMContentLoaded', function() {
+        const featureCards = document.querySelectorAll('.feature-card');
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, { threshold: 0.1 });
+        
+        featureCards.forEach(card => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(50px)';
+            card.style.transition = 'all 0.6s ease';
+            observer.observe(card);
+        });
+    });
+    </script>
+</body>
+</html>

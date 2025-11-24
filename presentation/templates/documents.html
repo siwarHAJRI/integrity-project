@@ -1,54 +1,531 @@
-{% extends "base.html" %}
+<!-- presentation/templates/documents.html - VERSION AVEC LIENS CLIQUABLES -->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mes Documents - Document Integrity System</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --success-gradient: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
+            --info-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        body {
+            background: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .documents-hero {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 3rem 0;
+            border-radius: 0 0 30px 30px;
+            margin-bottom: 3rem;
+        }
+        
+        .documents-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .documents-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+        
+        .documents-table {
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        
+        .table thead th {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            font-weight: 600;
+            padding: 1.25rem 1rem;
+        }
+        
+        .table tbody tr {
+            transition: all 0.3s ease;
+        }
+        
+        .table tbody tr:hover {
+            background-color: rgba(102, 126, 234, 0.05);
+            transform: translateX(5px);
+        }
+        
+        .btn-gradient {
+            background: var(--primary-gradient);
+            border: none;
+            color: white;
+            padding: 10px 25px;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+            color: white;
+        }
+        
+        .btn-success-custom {
+            background: var(--success-gradient);
+            border: none;
+            color: white;
+            padding: 10px 25px;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-success-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(78, 205, 196, 0.3);
+            color: white;
+        }
+        
+        .btn-info-custom {
+            background: var(--info-gradient);
+            border: none;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-info-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(79, 172, 254, 0.3);
+            color: white;
+        }
+        
+        /* 🆕 STYLES POUR LES LIENS CLIQUABLES */
+        .document-link {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border-bottom: 2px solid transparent;
+        }
+        
+        .document-link:hover {
+            color: #764ba2;
+            border-bottom: 2px solid #764ba2;
+            transform: translateY(-1px);
+        }
+        
+        .file-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--primary-gradient);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+        }
+        
+        .file-icon:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .btn-sm-custom {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.8rem;
+            border-radius: 15px;
+            font-weight: 600;
+        }
+        
+        .empty-state {
+            padding: 4rem 2rem;
+            text-align: center;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        
+        .floating-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .stats-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            text-align: center;
+            border-left: 4px solid #667eea;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('main.index') }}">
+                <i class="fas fa-shield-alt me-2"></i>
+                Document Integrity
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="{{ url_for('main.index') }}">
+                    <i class="fas fa-home me-1"></i>Accueil
+                </a>
+                <a class="nav-link active" href="{{ url_for('main.documents') }}">
+                    <i class="fas fa-folder me-1"></i>Documents
+                </a>
+                <a class="nav-link" href="{{ url_for('main.verify') }}">
+                    <i class="fas fa-check-circle me-1"></i>Vérifier
+                </a>
+                <a class="nav-link" href="{{ url_for('main.audit') }}">
+                    <i class="fas fa-search me-1"></i>Audit
+                </a>
+                {% if current_user.is_authenticated %}
+                <a class="nav-link" href="{{ url_for('main.logout') }}">
+                    <i class="fas fa-sign-out-alt me-1"></i>Déconnexion
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
 
-{% block title %}Documents - Système d'Intégrité{% endblock %}
-
-{% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h1>📁 Documents Enregistrés</h1>
-    <div>
-        <a href="{{ url_for('main.upload') }}" class="btn btn-success">📤 Nouveau Document</a>
-        <a href="{{ url_for('main.audit') }}" class="btn btn-outline-info">📊 Audit Complet</a>
+    <!-- Hero Section -->
+    <div class="documents-hero">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <h1 class="display-5 fw-bold mb-3">
+                        <i class="fas fa-folder-open floating-animation me-3"></i>
+                        Mes Documents
+                    </h1>
+                    <p class="lead mb-4 opacity-90">
+                        Gérer et surveiller tous vos documents sécurisés.
+                        Chaque fichier est horodaté et protégé par la blockchain.
+                    </p>
+                </div>
+                <div class="col-lg-4 text-center">
+                    <i class="fas fa-files" style="font-size: 6rem; opacity: 0.9;"></i>
+                </div>
+            </div>
+        </div>
     </div>
-</div>
 
-{% if documents %}
-<div class="table-responsive">
-    <table class="table table-striped table-hover">
-        <thead class="table-dark">
-            <tr>
-                <th>ID</th>
-                <th>Nom du fichier</th>
-                <th>Description</th>
-                <th>Date d'upload</th>
-                <th>Taille</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for doc in documents %}
-            <tr>
-                <td><strong>#{{ doc.id }}</strong></td>
-                <td>{{ doc.filename }}</td>
-                <td>{{ doc.description or '-' }}</td>
-                <td>{{ doc.upload_date }}</td>
-                <td>{{ doc.file_size }} octets</td>
-                <td>
-                    <!-- BOUTON UNIQUE : Vérification par ID -->
-                    <a href="{{ url_for('main.verify_document_by_id', document_id=doc.id) }}" 
-                       class="btn btn-sm btn-info">
-                        🔍 Vérifier
+    <div class="container">
+        <!-- Statistiques Rapides -->
+        <div class="row mb-5">
+            <div class="col-md-3 mb-4">
+                <div class="stats-card">
+                    <div class="stat-number">
+                        {{ documents|length }}
+                    </div>
+                    <h6 class="text-muted">
+                        <i class="fas fa-file me-2"></i>
+                        Total Documents
+                    </h6>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="stats-card">
+                    <div class="stat-number">
+                        {{ documents|selectattr('file_size')|map(attribute='file_size')|sum|filesizeformat }}
+                    </div>
+                    <h6 class="text-muted">
+                        <i class="fas fa-hdd me-2"></i>
+                        Stockage Total
+                    </h6>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="stats-card">
+                    <div class="stat-number">
+                        {{ documents|length }}
+                    </div>
+                    <h6 class="text-muted">
+                        <i class="fas fa-check-circle me-2"></i>
+                        Documents Sécurisés
+                    </h6>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="stats-card">
+                    <div class="stat-number">
+                        100%
+                    </div>
+                    <h6 class="text-muted">
+                        <i class="fas fa-shield-alt me-2"></i>
+                        Protection
+                    </h6>
+                </div>
+            </div>
+        </div>
+
+        <!-- En-tête avec Actions -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h3>
+                        <i class="fas fa-list me-2"></i>
+                        Liste des Documents
+                    </h3>
+                    <div class="d-flex gap-3">
+                        <a href="{{ url_for('main.upload') }}" class="btn btn-success-custom pulse-animation">
+                            <i class="fas fa-cloud-upload-alt me-2"></i>
+                            Nouveau Document
+                        </a>
+                        <a href="{{ url_for('main.audit') }}" class="btn btn-gradient">
+                            <i class="fas fa-search me-2"></i>
+                            Audit Complet
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tableau des Documents -->
+        {% if documents %}
+        <div class="documents-card">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 documents-table">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Document</th>
+                                <th>Description</th>
+                                <th>Date</th>
+                                <th>Taille</th>
+                                <th class="pe-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for doc in documents %}
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="d-flex align-items-center">
+                                        <!-- 🆕 ICONE CLIQUABLE -->
+                                        <a href="{{ url_for('main.view_document', document_id=doc.id) }}" 
+                                           class="file-icon me-3 document-link">
+                                            <i class="fas fa-file"></i>
+                                        </a>
+                                        <div>
+                                            <!-- 🆕 NOM DU FICHIER CLIQUABLE -->
+                                            <a href="{{ url_for('main.view_document', document_id=doc.id) }}" 
+                                               class="document-link text-decoration-none">
+                                                <strong class="d-block">{{ doc.filename }}</strong>
+                                            </a>
+                                            <small class="text-muted">ID: #{{ doc.id }} • Hash: {{ doc.file_hash[:16] }}...</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    {% if doc.description %}
+                                        <span class="text-dark">{{ doc.description }}</span>
+                                    {% else %}
+                                        <span class="text-muted fst-italic">Aucune description</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <small class="text-muted">{{ doc.upload_date }}</small>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark">
+                                        {{ doc.file_size|filesizeformat }}
+                                    </span>
+                                </td>
+                                <td class="pe-4">
+                                    <div class="action-buttons">
+                                        <!-- 🆕 BOUTON TÉLÉCHARGER -->
+                                        <a href="{{ url_for('main.download_document', document_id=doc.id) }}" 
+                                           class="btn btn-success-custom btn-sm-custom"
+                                           data-bs-toggle="tooltip" 
+                                           title="Télécharger le fichier">
+                                            <i class="fas fa-download me-1"></i>
+                                            Télécharger
+                                        </a>
+                                        
+                                        <!-- 🆕 BOUTON PRÉVISUALISER -->
+                                        <a href="{{ url_for('main.preview_document', document_id=doc.id) }}" 
+                                           class="btn btn-info-custom btn-sm-custom"
+                                           data-bs-toggle="tooltip" 
+                                           title="Prévisualiser le fichier">
+                                            <i class="fas fa-eye me-1"></i>
+                                            Voir
+                                        </a>
+                                        
+                                        <!-- BOUTON VÉRIFIER -->
+                                        <a href="{{ url_for('main.verify_document_by_id', document_id=doc.id) }}" 
+                                           class="btn btn-outline-primary btn-sm-custom"
+                                           data-bs-toggle="tooltip" 
+                                           title="Vérifier l'intégrité">
+                                            <i class="fas fa-search me-1"></i>
+                                            Vérifier
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Résumé -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="alert alert-info">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-info-circle fa-2x me-3"></i>
+                        <div>
+                            <h6 class="alert-heading mb-1">
+                                {{ documents|length }} document(s) sécurisé(s)
+                            </h6>
+                            <p class="mb-0">
+                                <strong>Nouvelles fonctionnalités :</strong> Cliquez sur les noms de fichiers pour voir les détails, 
+                                ou utilisez les boutons pour télécharger, prévisualiser et vérifier vos documents.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% else %}
+        <!-- État Vide -->
+        <div class="empty-state">
+            <i class="fas fa-folder-open feature-icon floating-animation" style="font-size: 4rem;"></i>
+            <h3 class="mt-4 text-muted">Aucun document enregistré</h3>
+            <p class="text-muted mb-4">
+                Commencez par sécuriser votre premier document dans la blockchain.
+                <br>Protégez vos fichiers contre les altérations.
+            </p>
+            <a href="{{ url_for('main.upload') }}" class="btn btn-success-custom btn-lg pulse-animation">
+                <i class="fas fa-cloud-upload-alt me-2"></i>
+                Sécuriser mon Premier Document
+            </a>
+        </div>
+        {% endif %}
+
+        <!-- Actions Rapides -->
+        <div class="row mt-5">
+            <div class="col-12 text-center">
+                <div class="d-flex justify-content-center gap-3 flex-wrap">
+                    <a href="{{ url_for('main.index') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-home me-2"></i>
+                        Retour à l'Accueil
                     </a>
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-</div>
-{% else %}
-<div class="alert alert-info text-center">
-    <h4>📭 Aucun document enregistré</h4>
-    <p>Commencez par uploader un document pour l'enregistrer dans la blockchain.</p>
-    <a href="{{ url_for('main.upload') }}" class="btn btn-primary btn-lg">📤 Premier Document</a>
-</div>
-{% endif %}
-{% endblock %}
+                    <a href="{{ url_for('main.verify') }}" class="btn btn-gradient">
+                        <i class="fas fa-check-circle me-2"></i>
+                        Vérifier un Fichier
+                    </a>
+                    <a href="{{ url_for('main.upload') }}" class="btn btn-success-custom">
+                        <i class="fas fa-plus me-2"></i>
+                        Nouveau Document
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-light mt-5 py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>
+                        <i class="fas fa-shield-alt me-2"></i>
+                        Document Integrity System
+                    </h5>
+                    <p class="mb-0 opacity-75">
+                        Gestion Sécurisée • Protection Blockchain • Surveillance Continue
+                    </p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="mb-0 opacity-75">
+                        &copy; 2024 Document Integrity System. {{ documents|length }} document(s) sécurisé(s).
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialiser les tooltips
+        const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        const tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+        
+        // Animation des lignes du tableau
+        const tableRows = document.querySelectorAll('.table tbody tr');
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateX(0)';
+                }
+            });
+        }, { threshold: 0.1 });
+        
+        tableRows.forEach((row, index) => {
+            row.style.opacity = '0';
+            row.style.transform = 'translateX(-50px)';
+            row.style.transition = `all 0.6s ease ${index * 0.1}s`;
+            observer.observe(row);
+        });
+    });
+    </script>
+</body>
+</html>

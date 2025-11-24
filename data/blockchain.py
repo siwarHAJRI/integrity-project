@@ -1,4 +1,4 @@
-# data/blockchain.py
+# data/blockchain.py - VERSION AVEC user_id
 import hashlib
 import json
 import pickle
@@ -58,11 +58,13 @@ class BlockchainRepository:
             "document_id": 0,
             "action": "genesis",
             "data_hash": "0",
-            "description": "Genesis Block - Integrity System Started"
+            "description": "Genesis Block - Integrity System Started",
+            "user_id": 0,                    # 🆕 AJOUTÉ
+            "username": "system"             # 🆕 AJOUTÉ
         }, "0")
 
-    def add_document_block(self, document_id: int, document_hash: str, description: str) -> Dict:
-        """Ajoute un document à la blockchain"""
+    def add_document_block(self, document_id: int, document_hash: str, description: str, user_id: int, username: str) -> Dict:
+        """Ajoute un document à la blockchain AVEC user_id"""
         previous_block = self.chain[-1]
         new_block = Block(
             index=len(self.chain),
@@ -71,12 +73,17 @@ class BlockchainRepository:
                 "document_id": document_id,
                 "action": "created",
                 "data_hash": document_hash,
-                "description": description
+                "description": description,
+                "user_id": user_id,          # 🆕 AJOUTÉ
+                "username": username,        # 🆕 AJOUTÉ
+                "timestamp": time()
             },
             previous_hash=previous_block.hash
         )
         self.chain.append(new_block)
         self._save_to_file()
+        
+        print(f"✅ Bloc #{new_block.index} ajouté - Doc: {document_id}, User: {username}({user_id})")
         
         return {
             'block_index': new_block.index,
@@ -90,6 +97,22 @@ class BlockchainRepository:
             if block.data.get('document_id') == document_id:
                 return block.to_dict()
         return None
+
+    def find_document_by_user_and_hash(self, user_id: int, document_hash: str) -> Optional[Dict]:
+        """Trouve un document par user_id et hash"""
+        for block in self.chain:
+            if (block.data.get('user_id') == user_id and 
+                block.data.get('data_hash') == document_hash):
+                return block.to_dict()
+        return None
+
+    def get_user_documents(self, user_id: int) -> List[Dict]:
+        """Récupère tous les blocs d'un utilisateur spécifique"""
+        user_blocks = []
+        for block in self.chain[1:]:  # Skip genesis block
+            if block.data.get('user_id') == user_id and block.data.get('document_id', 0) > 0:
+                user_blocks.append(block.to_dict())
+        return user_blocks
 
     def is_chain_valid(self) -> bool:
         """Vérifie l'intégrité de la blockchain"""
@@ -114,10 +137,20 @@ class BlockchainRepository:
 
     def get_chain_stats(self) -> Dict:
         """Retourne les statistiques de la blockchain"""
+        document_blocks = len([b for b in self.chain if b.data.get('document_id', 0) > 0])
+        
+        # 🆕 COMPTAGE DES UTILISATEURS
+        users = set()
+        for block in self.chain:
+            user_id = block.data.get('user_id')
+            if user_id and user_id > 0:
+                users.add(user_id)
+        
         return {
             'total_blocks': len(self.chain),
             'is_valid': self.is_chain_valid(),
-            'document_blocks': len([b for b in self.chain if b.data.get('document_id', 0) > 0])
+            'document_blocks': document_blocks,
+            'total_users': len(users)  # 🆕 AJOUTÉ
         }
 
     def _save_to_file(self):

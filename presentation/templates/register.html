@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscription - Document Integrity System</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+        }
+        .register-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            backdrop-filter: blur(10px);
+        }
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+            padding: 2rem;
+        }
+        .form-control {
+            border-radius: 10px;
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s;
+        }
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 12px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        .alert {
+            border-radius: 10px;
+            border: none;
+        }
+        .password-strength {
+            height: 5px;
+            border-radius: 5px;
+            margin-top: 5px;
+            transition: all 0.3s;
+        }
+        .strength-weak { background-color: #dc3545; width: 25%; }
+        .strength-medium { background-color: #ffc107; width: 50%; }
+        .strength-strong { background-color: #28a745; width: 75%; }
+        .strength-very-strong { background-color: #20c997; width: 100%; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="card register-card">
+                    <div class="card-header text-center">
+                        <h2 class="mb-0">
+                            <i class="fas fa-shield-alt me-2"></i>
+                            Document Integrity
+                        </h2>
+                        <p class="mb-0 mt-2 opacity-75">Système d'intégrité basé sur Blockchain</p>
+                    </div>
+                    <div class="card-body p-4">
+                        <h4 class="text-center mb-4">
+                            <i class="fas fa-user-plus me-2"></i>
+                            Créer un compte
+                        </h4>
+
+                        <!-- Messages flash -->
+                        {% with messages = get_flashed_messages(with_categories=true) %}
+                            {% if messages %}
+                                {% for category, message in messages %}
+                                    <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} alert-dismissible fade show" role="alert">
+                                        <i class="fas fa-{{ 'exclamation-triangle' if category == 'error' else 'check-circle' }} me-2"></i>
+                                        {{ message }}
+                                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                    </div>
+                                {% endfor %}
+                            {% endif %}
+                        {% endwith %}
+
+                        <form method="POST" id="registerForm">
+                            <div class="mb-3">
+                                <label for="username" class="form-label">
+                                    <i class="fas fa-user me-1"></i>
+                                    Nom d'utilisateur
+                                </label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="username" 
+                                       name="username" 
+                                       placeholder="Choisissez un nom d'utilisateur" 
+                                       required
+                                       autofocus>
+                                <div class="form-text">Minimum 3 caractères</div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="email" class="form-label">
+                                    <i class="fas fa-envelope me-1"></i>
+                                    Adresse email
+                                </label>
+                                <input type="email" 
+                                       class="form-control" 
+                                       id="email" 
+                                       name="email" 
+                                       placeholder="votre@email.com" 
+                                       required>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="password" class="form-label">
+                                    <i class="fas fa-lock me-1"></i>
+                                    Mot de passe
+                                </label>
+                                <input type="password" 
+                                       class="form-control" 
+                                       id="password" 
+                                       name="password" 
+                                       placeholder="Créez un mot de passe sécurisé" 
+                                       required
+                                       minlength="8">
+                                <div class="password-strength" id="passwordStrength"></div>
+                                <div class="form-text">Minimum 8 caractères</div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="confirm_password" class="form-label">
+                                    <i class="fas fa-lock me-1"></i>
+                                    Confirmer le mot de passe
+                                </label>
+                                <input type="password" 
+                                       class="form-control" 
+                                       id="confirm_password" 
+                                       name="confirm_password" 
+                                       placeholder="Confirmez votre mot de passe" 
+                                       required>
+                                <div class="form-text" id="passwordMatch"></div>
+                            </div>
+
+                            <div class="d-grid gap-2 mb-3">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-user-plus me-2"></i>
+                                    Créer mon compte
+                                </button>
+                            </div>
+                        </form>
+
+                        <div class="text-center mb-3">
+                            <p class="mb-0">
+                                Déjà un compte ? 
+                                <a href="{{ url_for('main.login') }}" class="text-decoration-none fw-bold">
+                                    Se connecter
+                                </a>
+                            </p>
+                        </div>
+
+                        <hr>
+
+                        <!-- Information MFA -->
+                        <div class="alert alert-info">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-shield-alt fa-2x me-3"></i>
+                                <div>
+                                    <h6 class="alert-heading mb-1">Sécurité Renforcée</h6>
+                                    <p class="mb-0 small">
+                                        Après l'inscription, vous configurerez l'authentification à deux facteurs (MFA) pour une sécurité maximale.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <div class="text-center mt-4">
+                    <p class="text-white mb-0">
+                        &copy; 2024 Document Integrity System 
+                        <span class="mx-2">•</span>
+                        Sécurisé par Blockchain
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const registerForm = document.getElementById('registerForm');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const confirmPasswordInput = document.getElementById('confirm_password');
+        const passwordStrength = document.getElementById('passwordStrength');
+        const passwordMatch = document.getElementById('passwordMatch');
+        
+        // Focus automatique sur le champ username
+        usernameInput.focus();
+        
+        // Vérification de la force du mot de passe
+        passwordInput.addEventListener('input', function() {
+            const password = this.value;
+            let strength = 0;
+            
+            if (password.length >= 8) strength++;
+            if (password.match(/[a-z]/) && password.match(/[A-Z]/)) strength++;
+            if (password.match(/\d/)) strength++;
+            if (password.match(/[^a-zA-Z\d]/)) strength++;
+            
+            passwordStrength.className = 'password-strength';
+            if (password.length === 0) {
+                passwordStrength.style.display = 'none';
+            } else {
+                passwordStrength.style.display = 'block';
+                if (strength <= 1) {
+                    passwordStrength.classList.add('strength-weak');
+                } else if (strength === 2) {
+                    passwordStrength.classList.add('strength-medium');
+                } else if (strength === 3) {
+                    passwordStrength.classList.add('strength-strong');
+                } else {
+                    passwordStrength.classList.add('strength-very-strong');
+                }
+            }
+        });
+        
+        // Vérification de la correspondance des mots de passe
+        confirmPasswordInput.addEventListener('input', function() {
+            const password = passwordInput.value;
+            const confirmPassword = this.value;
+            
+            if (confirmPassword.length === 0) {
+                passwordMatch.textContent = '';
+                passwordMatch.className = 'form-text';
+            } else if (password === confirmPassword) {
+                passwordMatch.textContent = '✓ Les mots de passe correspondent';
+                passwordMatch.className = 'form-text text-success';
+            } else {
+                passwordMatch.textContent = '✗ Les mots de passe ne correspondent pas';
+                passwordMatch.className = 'form-text text-danger';
+            }
+        });
+        
+        // Empêcher la soumission multiple
+        registerForm.addEventListener('submit', function() {
+            const submitButton = this.querySelector('button[type="submit"]');
+            submitButton.disabled = true;
+            submitButton.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Création du compte...';
+        });
+        
+        // Animation d'entrée
+        const card = document.querySelector('.register-card');
+        card.style.transform = 'translateY(20px)';
+        card.style.opacity = '0';
+        
+        setTimeout(() => {
+            card.style.transition = 'all 0.5s ease';
+            card.style.transform = 'translateY(0)';
+            card.style.opacity = '1';
+        }, 100);
+    });
+    </script>
+</body>
+</html>

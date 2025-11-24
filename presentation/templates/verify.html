@@ -1,205 +1,573 @@
-{% extends "base.html" %}
-
-{% block title %}Vérification d'Intégrité{% endblock %}
-
-{% block content %}
-<div class="container mt-4">
-    <div class="row">
-        <div class="col-12">
-            <h1>🔍 Vérification d'Intégrité</h1>
-            
-            <!-- SECTION TYPE DE VÉRIFICATION -->
-            {% if result and result.verification_type %}
-            <div class="alert {% if result.verification_type == 'by_id' %}alert-info{% else %}alert-warning{% endif %}">
-                <h5>
-                    {% if result.verification_type == 'by_id' %}
-                        🔗 Vérification par ID
-                    {% else %}
-                        📤 Vérification par Fichier
-                    {% endif %}
-                </h5>
-                <p class="mb-0">
-                    {% if result.verification_type == 'by_id' %}
-                        <strong>Vérification de présence:</strong> Contrôle si le document est enregistré dans la blockchain.
-                    {% else %}
-                        <strong>Vérification d'intégrité:</strong> Compare le hash du fichier avec celui stocké.
-                    {% endif %}
-                </p>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vérification - Document Integrity System</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --success-gradient: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
+            --warning-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --info-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        body {
+            background: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .verify-hero {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 3rem 0;
+            border-radius: 0 0 30px 30px;
+            margin-bottom: 3rem;
+        }
+        
+        .verification-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+        
+        .verification-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+        
+        .result-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-left: 4px solid;
+        }
+        
+        .result-valid {
+            border-left-color: #28a745;
+            background: linear-gradient(135deg, #f8fff9 0%, #e8f5e8 100%);
+        }
+        
+        .result-warning {
+            border-left-color: #ffc107;
+            background: linear-gradient(135deg, #fffbf0 0%, #fef5e7 100%);
+        }
+        
+        .result-invalid {
+            border-left-color: #dc3545;
+            background: linear-gradient(135deg, #fff5f5 0%, #feebee 100%);
+        }
+        
+        .hash-display {
+            font-family: 'Courier New', monospace;
+            font-size: 0.8rem;
+            background: rgba(0,0,0,0.05);
+            padding: 0.75rem;
+            border-radius: 10px;
+            word-break: break-all;
+            border: 1px solid rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .hash-display:hover {
+            background: rgba(0,0,0,0.08);
+            transform: scale(1.02);
+        }
+        
+        .btn-gradient {
+            background: var(--primary-gradient);
+            border: none;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+            color: white;
+        }
+        
+        .btn-success-custom {
+            background: var(--success-gradient);
+            border: none;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-success-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(78, 205, 196, 0.3);
+            color: white;
+        }
+        
+        .status-badge {
+            padding: 0.75rem 1.5rem;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+        
+        .verification-type-badge {
+            position: absolute;
+            top: -10px;
+            right: 20px;
+            padding: 0.5rem 1rem;
+            border-radius: 15px;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+        
+        .file-upload-area {
+            border: 2px dashed #667eea;
+            border-radius: 15px;
+            padding: 3rem 2rem;
+            text-align: center;
+            background: rgba(102, 126, 234, 0.05);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .file-upload-area:hover {
+            background: rgba(102, 126, 234, 0.1);
+            border-color: #5a6fd8;
+        }
+        
+        .file-upload-area.dragover {
+            background: rgba(102, 126, 234, 0.2);
+            border-color: #4a5fc9;
+            transform: scale(1.02);
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .floating-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .progress-ring {
+            width: 120px;
+            height: 120px;
+        }
+        
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.35s;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('main.index') }}">
+                <i class="fas fa-shield-alt me-2"></i>
+                Document Integrity
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="{{ url_for('main.index') }}">
+                    <i class="fas fa-home me-1"></i>Accueil
+                </a>
+                <a class="nav-link" href="{{ url_for('main.documents') }}">
+                    <i class="fas fa-folder me-1"></i>Documents
+                </a>
+                <a class="nav-link active" href="{{ url_for('main.verify') }}">
+                    <i class="fas fa-check-circle me-1"></i>Vérifier
+                </a>
+                {% if current_user.is_authenticated %}
+                <a class="nav-link" href="{{ url_for('main.logout') }}">
+                    <i class="fas fa-sign-out-alt me-1"></i>Déconnexion
+                </a>
+                {% endif %}
             </div>
-            {% endif %}
-            
-            {% if result %}
-            <div class="card mt-4 {% if result.integrity_verified %}border-success{% else %}border-warning{% endif %}">
-                <div class="card-header {% if result.integrity_verified %}bg-success text-white{% else %}bg-warning text-white{% endif %}">
-                    <h4 class="mb-0">
-                        {% if result.integrity_verified %}
-                            ✅ VÉRIFICATION RÉUSSIE
-                        {% elif result.exists and not result.integrity_verified %}
-                            ⚠️ PROBLÈME DÉTECTÉ
-                        {% else %}
-                            ❌ DOCUMENT NON TROUVÉ
-                        {% endif %}
-                    </h4>
-                </div>
-                <div class="card-body">
-                    {% if result.exists %}
-                        <h5>Document: {{ result.document.filename }}</h5>
-                        <p><strong>ID:</strong> {{ result.document.id }}</p>
-                        <p><strong>Description:</strong> {{ result.document.description or 'Aucune' }}</p>
-                        <p><strong>Date d'upload:</strong> {{ result.document.upload_date }}</p>
-                        
-                        <!-- AFFICHAGE DIFFÉRENT SELON LE TYPE DE VÉRIFICATION -->
-                        {% if result.verification_type == 'by_id' %}
-                            <!-- VÉRIFICATION PAR ID -->
-                            <div class="mt-4 p-3 {% if result.integrity_verified %}bg-success bg-opacity-10{% else %}bg-warning bg-opacity-10{% endif %} rounded">
-                                <h6>🔗 Vérification Blockchain:</h6>
-                                {% if result.blockchain_record %}
-                                    <div class="alert alert-success">
-                                        <strong>✅ Document présent dans la blockchain</strong>
-                                        <p class="mb-0">Bloc #{{ result.blockchain_record.index }} - {{ result.blockchain_record.timestamp|datetime }}</p>
-                                    </div>
-                                    <p><strong>Hash du document:</strong> <code>{{ result.stored_hash }}</code></p>
-                                {% else %}
-                                    <div class="alert alert-warning">
-                                        <strong>⚠️ Document absent de la blockchain</strong>
-                                        <p class="mb-0">L'intégrité temporelle n'est pas garantie</p>
-                                    </div>
-                                {% endif %}
-                            </div>
-                        {% else %}
-                            <!-- VÉRIFICATION PAR FICHIER -->
-                            <div class="mt-4 p-3 {% if result.hash_match %}bg-success bg-opacity-10{% else %}bg-warning bg-opacity-10{% endif %} rounded">
-                                <h6>🔐 Comparaison des Hashs:</h6>
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <p><strong>Hash stocké (original):</strong></p>
-                                        <code class="d-block p-2 bg-dark text-white rounded small">{{ result.stored_hash }}</code>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <p><strong>Hash calculé (actuel):</strong></p>
-                                        <code class="d-block p-2 bg-dark text-white rounded small">{{ result.current_hash }}</code>
-                                    </div>
-                                </div>
-                                <div class="mt-3 text-center">
-                                    <span class="badge {% if result.hash_match %}bg-success{% else %}bg-danger{% endif %} fs-6 p-2">
-                                        {{ '✅ HASH IDENTIQUE' if result.hash_match else '❌ HASH DIFFÉRENT' }}
-                                    </span>
-                                </div>
-                            </div>
-                        {% endif %}
-                        
-                        <!-- SECTION STATUT COMMUNE -->
-                        <div class="mt-4">
-                            <h6>📊 Statut de vérification:</h6>
-                            <div class="row">
-                                <div class="col-md-4 text-center">
-                                    <span class="badge bg-success">✅ Base de données</span>
-                                    <small class="text-muted d-block">Document présent</small>
-                                </div>
-                                <div class="col-md-4 text-center">
-                                    {% if result.blockchain_record %}
-                                        <span class="badge bg-success">✅ Blockchain</span>
-                                        <small class="text-muted d-block">Enregistrement trouvé</small>
-                                    {% else %}
-                                        <span class="badge bg-danger">❌ Blockchain</span>
-                                        <small class="text-muted d-block">Absent blockchain</small>
-                                    {% endif %}
-                                </div>
-                                <div class="col-md-4 text-center">
-                                    {% if result.integrity_verified %}
-                                        <span class="badge bg-success">✅ Intégrité</span>
-                                        <small class="text-muted d-block">
-                                            {% if result.verification_type == 'by_id' %}
-                                                Garantie temporelle
-                                            {% else %}
-                                                Document intact
-                                            {% endif %}
-                                        </small>
-                                    {% else %}
-                                        <span class="badge bg-danger">❌ Intégrité</span>
-                                        <small class="text-muted d-block">Non garantie</small>
-                                    {% endif %}
-                                </div>
-                            </div>
-                        </div>
-                        
-                    {% else %}
-                        <div class="alert alert-warning">
-                            <h5>❌ Document non trouvé</h5>
-                            <p>{{ result.message }}</p>
-                            
-                            {% if result.verification_type == 'by_file' %}
-                            <div class="mt-3">
-                                <h6>🔍 Pourquoi ce message?</h6>
-                                <ul>
-                                    <li>Le fichier fourni est <strong>différent</strong> de celui uploadé initialement</li>
-                                    <li>Un seul octet modifié = hash complètement différent</li>
-                                </ul>
-                            </div>
-                            {% endif %}
-                        </div>
-                    {% endif %}
-                    
-                    <!-- MESSAGE DE RÉSULTAT -->
-                    <div class="mt-3 alert {% if result.integrity_verified %}alert-success{% else %}alert-warning{% endif %}">
-                        <strong>Résultat:</strong> {{ result.message }}
-                    </div>
-                </div>
-            </div>
-            {% else %}
-            <div class="card mt-4">
-                <div class="card-body text-center">
-                    <h5>Aucun résultat de vérification</h5>
-                    <p class="text-muted">Sélectionnez un document à vérifier ou uploadez un fichier.</p>
-                    <a href="{{ url_for('main.documents') }}" class="btn btn-primary">Voir les documents</a>
-                </div>
-            </div>
-            {% endif %}
+        </div>
+    </nav>
 
-            <!-- FORMULAIRES DE VÉRIFICATION -->
-            <div class="row mt-4">
-                <!-- VÉRIFICATION PAR FICHIER -->
-                <div class="col-md-6">
-                    <div class="card">
-                        <div class="card-header bg-primary text-white">
-                            <h5 class="mb-0">📤 Vérifier par Fichier</h5>
-                        </div>
-                        <div class="card-body">
-                            <p><strong>Vérification complète d'intégrité</strong></p>
-                            <form action="{{ url_for('main.verify') }}" method="post" enctype="multipart/form-data">
-                                <div class="mb-3">
-                                    <label for="file" class="form-label">Sélectionner le fichier</label>
-                                    <input type="file" class="form-control" id="file" name="file" required>
-                                    <div class="form-text">
-                                        Compare le hash du fichier avec celui stocké
-                                    </div>
-                                </div>
-                                <button type="submit" class="btn btn-primary">🔍 Vérifier l'intégrité</button>
-                            </form>
-                        </div>
-                    </div>
+    <!-- Hero Section -->
+    <div class="verify-hero">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <h1 class="display-5 fw-bold mb-3">
+                        <i class="fas fa-search floating-animation me-3"></i>
+                        Vérification d'Intégrité
+                    </h1>
+                    <p class="lead mb-4 opacity-90">
+                        Vérifiez l'authenticité et l'intégrité de vos documents.
+                        Comparez les empreintes numériques avec la blockchain.
+                    </p>
                 </div>
-                
-                <!-- LIEN VERS DOCUMENTS -->
-                <div class="col-md-6">
-                    <div class="card">
-                        <div class="card-header bg-info text-white">
-                            <h5 class="mb-0">🔗 Vérifier par ID</h5>
-                        </div>
-                        <div class="card-body text-center">
-                            <p><strong>Vérification de présence dans la blockchain</strong></p>
-                            <p class="text-muted">Utilisez le bouton "Vérifier" dans la liste des documents</p>
-                            <a href="{{ url_for('main.documents') }}" class="btn btn-info">Voir les documents</a>
-                        </div>
-                    </div>
+                <div class="col-lg-4 text-center">
+                    <i class="fas fa-fingerprint" style="font-size: 6rem; opacity: 0.9;"></i>
                 </div>
-            </div>
-
-            <div class="mt-4">
-                <a href="{{ url_for('main.documents') }}" class="btn btn-outline-secondary">← Retour aux documents</a>
-                <a href="{{ url_for('main.upload') }}" class="btn btn-success">📤 Nouveau document</a>
             </div>
         </div>
     </div>
-</div>
-{% endblock %}
+
+    <div class="container">
+        <!-- Résultats de Vérification -->
+        {% if result %}
+        <div class="row mb-5">
+            <div class="col-12">
+                <div class="result-card {% if result.integrity_verified %}result-valid{% elif result.exists and not result.integrity_verified %}result-warning{% else %}result-invalid{% endif %} p-4 position-relative">
+                    <!-- Badge Type de Vérification -->
+                    <span class="verification-type-badge {% if result.verification_type == 'by_id' %}bg-info{% else %}bg-warning{% endif %} text-white">
+                        {% if result.verification_type == 'by_id' %}
+                            <i class="fas fa-link me-1"></i>PAR ID
+                        {% else %}
+                            <i class="fas fa-file me-1"></i>PAR FICHIER
+                        {% endif %}
+                    </span>
+
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h3 class="mb-3">
+                                {% if result.integrity_verified %}
+                                    <i class="fas fa-check-circle text-success me-2"></i>
+                                    Vérification Réussie
+                                {% elif result.exists and not result.integrity_verified %}
+                                    <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                                    Problème Détecté
+                                {% else %}
+                                    <i class="fas fa-times-circle text-danger me-2"></i>
+                                    Document Non Trouvé
+                                {% endif %}
+                            </h3>
+                            
+                            {% if result.exists %}
+                                <h5 class="text-dark mb-2">
+                                    <i class="fas fa-file text-primary me-2"></i>
+                                    {{ result.document.filename }}
+                                </h5>
+                                <div class="row text-muted mb-3">
+                                    <div class="col-md-4">
+                                        <strong>ID:</strong> #{{ result.document.id }}
+                                    </div>
+                                    <div class="col-md-4">
+                                        <strong>Taille:</strong> {{ result.document.file_size|filesizeformat }}
+                                    </div>
+                                    <div class="col-md-4">
+                                        <strong>Date:</strong> {{ result.document.upload_date }}
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-4 text-center">
+                            <span class="status-badge {% if result.integrity_verified %}bg-success{% elif result.exists %}bg-warning{% else %}bg-danger{% endif %} text-white">
+                                {% if result.integrity_verified %}
+                                    <i class="fas fa-shield-alt me-2"></i>INTÈGRE
+                                {% elif result.exists %}
+                                    <i class="fas fa-exclamation me-2"></i>PROBLÈME
+                                {% else %}
+                                    <i class="fas fa-times me-2"></i>NON TROUVÉ
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Détails de Vérification -->
+                    <div class="mt-4">
+                        {% if result.verification_type == 'by_file' and result.exists %}
+                        <!-- Comparaison de Hashs -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <h6 class="text-success">
+                                    <i class="fas fa-database me-2"></i>
+                                    Hash Stocké (Original)
+                                </h6>
+                                <div class="hash-display">
+                                    {{ result.stored_hash }}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="{% if result.hash_match %}text-success{% else %}text-danger{% endif %}">
+                                    <i class="fas fa-calculator me-2"></i>
+                                    Hash Calculé (Actuel)
+                                </h6>
+                                <div class="hash-display">
+                                    {{ result.current_hash }}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center mb-4">
+                            <span class="badge {% if result.hash_match %}bg-success{% else %}bg-danger{% endif %} fs-6 p-3">
+                                <i class="fas fa-{% if result.hash_match %}check{% else %}times{% endif %}-circle me-2"></i>
+                                {{ 'HASH IDENTIQUE' if result.hash_match else 'HASH DIFFÉRENT' }}
+                            </span>
+                        </div>
+                        {% endif %}
+
+                        <!-- Statut de Vérification -->
+                        <div class="row text-center">
+                            <div class="col-md-3 mb-3">
+                                <div class="p-3 rounded bg-white shadow-sm">
+                                    <i class="fas fa-database fa-2x text-primary mb-2"></i>
+                                    <h6>Base de Données</h6>
+                                    <span class="badge bg-success">✅ Présent</span>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <div class="p-3 rounded bg-white shadow-sm">
+                                    <i class="fas fa-link fa-2x {% if result.blockchain_record %}text-success{% else %}text-danger{% endif %} mb-2"></i>
+                                    <h6>Blockchain</h6>
+                                    <span class="badge {% if result.blockchain_record %}bg-success{% else %}bg-danger{% endif %}">
+                                        {{ '✅ Trouvé' if result.blockchain_record else '❌ Absent' }}
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <div class="p-3 rounded bg-white shadow-sm">
+                                    <i class="fas fa-shield-alt fa-2x {% if result.integrity_verified %}text-success{% else %}text-danger{% endif %} mb-2"></i>
+                                    <h6>Intégrité</h6>
+                                    <span class="badge {% if result.integrity_verified %}bg-success{% else %}bg-danger{% endif %}">
+                                        {{ '✅ Garantie' if result.integrity_verified else '❌ Compromise' }}
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <div class="p-3 rounded bg-white shadow-sm">
+                                    <i class="fas fa-clock fa-2x {% if result.blockchain_record %}text-success{% else %}text-warning{% endif %} mb-2"></i>
+                                    <h6>Horodatage</h6>
+                                    <span class="badge {% if result.blockchain_record %}bg-success{% else %}bg-warning{% endif %}">
+                                        {{ '✅ Garanti' if result.blockchain_record else '⚠️ Incertain' }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Message de Résultat -->
+                        <div class="alert {% if result.integrity_verified %}alert-success{% else %}alert-warning{% endif %} mt-4">
+                            <h6 class="alert-heading">
+                                <i class="fas fa-info-circle me-2"></i>
+                                Résultat de la Vérification
+                            </h6>
+                            {{ result.message }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Méthodes de Vérification -->
+        <div class="row">
+            <!-- Vérification par Fichier -->
+            <div class="col-lg-6 mb-4">
+                <div class="verification-card">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0">
+                            <i class="fas fa-file-upload me-2"></i>
+                            Vérification par Fichier
+                        </h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <p class="text-muted mb-4">
+                            <strong>Vérification complète d'intégrité</strong><br>
+                            Compare l'empreinte numérique du fichier avec celle stockée dans la blockchain.
+                        </p>
+                        
+                        <div class="file-upload-area" id="fileUploadArea">
+                            <i class="fas fa-cloud-upload-alt fa-3x text-primary mb-3"></i>
+                            <h5>Déposez votre fichier ici</h5>
+                            <p class="text-muted mb-3">ou cliquez pour parcourir</p>
+                            <span class="badge bg-light text-dark">
+                                Formats supportés: Tous types de fichiers
+                            </span>
+                        </div>
+                        
+                        <form action="{{ url_for('main.verify') }}" method="post" enctype="multipart/form-data" id="fileUploadForm">
+                            <input type="file" class="form-control d-none" id="fileInput" name="file" required>
+                            <div class="d-grid mt-3">
+                                <button type="submit" class="btn btn-gradient" id="verifyButton" disabled>
+                                    <i class="fas fa-search me-2"></i>
+                                    Vérifier l'Intégrité
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vérification par ID -->
+            <div class="col-lg-6 mb-4">
+                <div class="verification-card">
+                    <div class="card-header bg-info text-white">
+                        <h4 class="mb-0">
+                            <i class="fas fa-link me-2"></i>
+                            Vérification par ID
+                        </h4>
+                    </div>
+                    <div class="card-body p-4 text-center">
+                        <div class="mb-4">
+                            <i class="fas fa-folder-open fa-4x text-info mb-3"></i>
+                            <h5>Vérification de Présence</h5>
+                            <p class="text-muted">
+                                Vérifiez si un document est enregistré dans la blockchain
+                                en utilisant son identifiant unique.
+                            </p>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <a href="{{ url_for('main.documents') }}" class="btn btn-success-custom">
+                                <i class="fas fa-list me-2"></i>
+                                Voir mes Documents
+                            </a>
+                        </div>
+                        
+                        <div class="mt-4 p-3 bg-light rounded">
+                            <small class="text-muted">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Utilisez le bouton "Vérifier" dans la liste de vos documents
+                                pour lancer une vérification par ID.
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions Rapides -->
+        <div class="row mt-4">
+            <div class="col-12 text-center">
+                <div class="d-flex justify-content-center gap-3 flex-wrap">
+                    <a href="{{ url_for('main.index') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-home me-2"></i>
+                        Retour à l'Accueil
+                    </a>
+                    <a href="{{ url_for('main.documents') }}" class="btn btn-gradient">
+                        <i class="fas fa-folder me-2"></i>
+                        Mes Documents
+                    </a>
+                    <a href="{{ url_for('main.upload') }}" class="btn btn-success-custom">
+                        <i class="fas fa-cloud-upload-alt me-2"></i>
+                        Nouveau Document
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-light mt-5 py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>
+                        <i class="fas fa-shield-alt me-2"></i>
+                        Document Integrity System
+                    </h5>
+                    <p class="mb-0 opacity-75">
+                        Vérification d'Intégrité • Sécurité Blockchain • Protection Maximale
+                    </p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="mb-0 opacity-75">
+                        &copy; 2024 Document Integrity System. Vérification Sécurisée.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const fileUploadArea = document.getElementById('fileUploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const verifyButton = document.getElementById('verifyButton');
+        const fileUploadForm = document.getElementById('fileUploadForm');
+        
+        // Gestion du drag and drop
+        fileUploadArea.addEventListener('click', () => fileInput.click());
+        
+        fileUploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileUploadArea.classList.add('dragover');
+        });
+        
+        fileUploadArea.addEventListener('dragleave', () => {
+            fileUploadArea.classList.remove('dragover');
+        });
+        
+        fileUploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileUploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                fileInput.files = files;
+                updateFileDisplay(files[0]);
+            }
+        });
+        
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                updateFileDisplay(e.target.files[0]);
+            }
+        });
+        
+        function updateFileDisplay(file) {
+            if (file) {
+                fileUploadArea.innerHTML = `
+                    <i class="fas fa-file fa-3x text-success mb-3"></i>
+                    <h5>${file.name}</h5>
+                    <p class="text-muted mb-2">${(file.size / 1024 / 1024).toFixed(2)} MB</p>
+                    <span class="badge bg-success">Prêt pour vérification</span>
+                `;
+                verifyButton.disabled = false;
+            }
+        }
+        
+        // Animation des cartes
+        const verificationCards = document.querySelectorAll('.verification-card');
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, { threshold: 0.1 });
+        
+        verificationCards.forEach(card => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(30px)';
+            card.style.transition = 'all 0.6s ease';
+            observer.observe(card);
+        });
+    });
+    </script>
+</body>
+</html>
